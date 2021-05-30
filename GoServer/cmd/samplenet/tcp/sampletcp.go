@@ -1,14 +1,9 @@
-package main
+package tcp
 
 import (
 	"fmt"
 	"net"
 	"os"
-)
-
-const (
-	HeaderLen = 2    //消息都长度
-	MaxLen    = 1024 //消息最大长度
 )
 
 type SampleTcp struct {

@@ -6,14 +6,20 @@
 package main
 
 import (
-	"GoNet/sample/protocol"
+	"bmserver/cmd/samplenet/protocol"
 	"fmt"
 	"net"
+	"os"
 	"strings"
 )
 
 type TcpClient struct {
 }
+
+const (
+	HeaderLen = 2    //消息都长度
+	MaxLen    = 1024 //消息最大长度
+)
 
 func main() {
 	service := ":7777"
@@ -69,4 +75,11 @@ func sendTest(conn net.Conn, reciveData []byte) {
 	//fmt.Println("send length:" + strconv.Itoa(len(temp)))
 	//fmt.Println(temp)
 	conn.Write(temp)
+}
+
+func checkError(err error) {
+	if err != nil {
+		fmt.Println(os.Stderr, "Fatal error:%s", err.Error())
+		os.Exit(1)
+	}
 }
