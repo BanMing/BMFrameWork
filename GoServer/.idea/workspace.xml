@@ -2,22 +2,29 @@
 <project version="4">
   <component name="ChangeListManager">
     <list default="true" id="7fd73b32-cc60-45a7-b71d-ab2568188582" name="Default Changelist" comment="">
-      <change afterPath="$PROJECT_DIR$/.idea/GoServer.iml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/.idea/modules.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/vcs.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/vcs.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/go.mod" beforeDir="false" afterPath="$PROJECT_DIR$/go.mod" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/samplenet/protocol/protocol.go" beforeDir="false" afterPath="$PROJECT_DIR$/cmd/samplenet/protocol/protocol.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/samplenet/tcp/main.go" beforeDir="false" afterPath="$PROJECT_DIR$/cmd/samplenet/main.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/samplenet/tcp/sampletcp.go" beforeDir="false" afterPath="$PROJECT_DIR$/cmd/samplenet/tcp/sampletcp.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../UnityClient/Packages/packages-lock.json" beforeDir="false" afterPath="$PROJECT_DIR$/../UnityClient/Packages/packages-lock.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../UnityClient/ProjectSettings/GraphicsSettings.asset" beforeDir="false" afterPath="$PROJECT_DIR$/../UnityClient/ProjectSettings/GraphicsSettings.asset" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../UnityClient/ProjectSettings/ProjectSettings.asset" beforeDir="false" afterPath="$PROJECT_DIR$/../UnityClient/ProjectSettings/ProjectSettings.asset" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../UnityClient/ProjectSettings/ProjectVersion.txt" beforeDir="false" afterPath="$PROJECT_DIR$/../UnityClient/ProjectSettings/ProjectVersion.txt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/core/network/packet/base_packet.go" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/core/network/packet/packet_parser.go" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/core/network/session/session.go" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/core/network/session/session_handler.go" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/core/network/tcp/codec.go" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/core/network/tcp/constant.go" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/core/network/tcp/tcp_client.go" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/core/network/tcp/tcp_server.go" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/core/routine/routine.go" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/core/util/util_waitgroup.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
     <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="FileTemplateManagerImpl">
+    <option name="RECENT_TEMPLATES">
+      <list>
+        <option value="Go File" />
+      </list>
+    </option>
   </component>
   <component name="GOROOT" url="file://$PROJECT_DIR$/../../Go/SDK/go1.16.4" />
   <component name="Git.Settings">
@@ -36,13 +43,17 @@
     <option name="useGoPathFromSystemEnvironment" value="false" />
   </component>
   <component name="ProjectId" id="1tCSdTeceqRhaPz1SxUnbT3KXCE" />
-  <component name="ProjectLevelVcsManager" settingsEditedManually="true" />
+  <component name="ProjectLevelVcsManager" settingsEditedManually="true">
+    <ConfirmationsSetting value="2" id="Add" />
+  </component>
   <component name="ProjectViewState">
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
   <component name="PropertiesComponent">
+    <property name="ASKED_ADD_EXTERNAL_FILES" value="true" />
     <property name="ASKED_SHARE_PROJECT_CONFIGURATION_FILES" value="true" />
+    <property name="DefaultGoTemplateProperty" value="Go File" />
     <property name="RunOnceActivity.OpenProjectViewOnStart" value="true" />
     <property name="RunOnceActivity.ShowReadmeOnStart" value="true" />
     <property name="SHARE_PROJECT_CONFIGURATION_FILES" value="true" />
@@ -53,10 +64,11 @@
     <property name="go.sdk.automatically.set" value="true" />
     <property name="go.tried.to.enable.integration.vgo.integrator" value="true" />
     <property name="last_opened_file_path" value="$PROJECT_DIR$/../../lmd/soccer" />
-    <property name="settings.editor.selected.configurable" value="preferences.keymap" />
+    <property name="settings.editor.selected.configurable" value="fileTemplates" />
   </component>
   <component name="RecentsManager">
     <key name="MoveFile.RECENT_KEYS">
+      <recent name="D:\Code\BMFrameWork\GoServer\core\network\session" />
       <recent name="D:\Code\BMFrameWork\GoServer\cmd" />
       <recent name="D:\Code\BMFrameWork\GoServer\samplenet" />
     </key>
@@ -104,6 +116,7 @@
     <option name="oldMeFiltersMigrated" value="true" />
   </component>
   <component name="VcsManagerConfiguration">
+    <option name="ADD_EXTERNAL_FILES_SILENTLY" value="true" />
     <ignored-roots>
       <path value="$PROJECT_DIR$/../../.." />
     </ignored-roots>
