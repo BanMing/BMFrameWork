@@ -27,7 +27,7 @@ func init() {
 
 func WorkPoolStart() {
 	Pool = &workerPool{MaxWorkersCount: MaxWorkersCount}
-	Pool.
+	Pool.Start()
 }
 
 // struct
@@ -65,7 +65,7 @@ func (wp *workerPool) Start() {
 			case <-stopCh:
 				return
 			default:
-				time.Sleep(wp.getMaxIdlWorkDuraion())
+				time.Sleep(wp.getMaxIdleWorkerDuration())
 			}
 		}
 	}()
@@ -207,4 +207,31 @@ func (wp *workerPool) release(ch *workerChan) bool {
 	ch.lastUseTime = time.Now()
 
 	wp.lock.Lock()
+	if wp.mustStop {
+		wp.lock.Unlock()
+		return false
+	}
+	wp.ready = append(wp.ready, ch)
+	wp.lock.Unlock()
+
+	return true
+}
+
+func (wp *workerPool) workerFunc(ch *workerChan) {
+	for fn := range ch.fun {
+		if fn == nil {
+			break
+		}
+		Try(fn, nil)
+		if !wp.release(ch) {
+			break
+		}
+	}
+
+	wp.lock.Lock()
+	wp.workersCount--
+	if tags.DEBUG {
+		logger.Debugf("Goroutine terminated count:%d), id:%d", wp.workersCount, ch.id)
+	}
+	wp.lock.Unlock()
 }

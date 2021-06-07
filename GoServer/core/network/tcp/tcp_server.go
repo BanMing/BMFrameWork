@@ -6,10 +6,12 @@ package tcp
 
 import (
 	"bmserver/core/network/session"
+	"bmserver/core/routine"
 	"context"
 	"fmt"
 	"net"
 	"sync/atomic"
+	"time"
 )
 
 type TCPServer struct {
@@ -61,4 +63,26 @@ func StartTcpProcessServer(addr string, handler session.SessionHandler, heartbea
 		rQueLen = ReadQueLen
 	}
 
+	routine.Go(func() {
+		ts.
+	})
+}
+
+func (server *TCPServer) start(handler session.SessionHandler, maxRecvSize uint32, maxRecvNum uint16, isProcess bool, wQueLen, rQueLen int) {
+	for {
+		conn, err := server.listener.Accept()
+		if err != nil {
+			logger.Warnf("tcp accept failed:%s", err.Error())
+			break
+		}
+
+		tcpSession := newTcpSesion(conn, server.codeFactory(), handler, maxRecvSize, maxRecvNum, isProcess, wQueLen, rQueLen)
+		routine.Go(func() {
+			tcpSession.read(time.Duration(server.heartbeat))
+		})
+		routine.Go(func() {
+			tcpSession.write()
+		})
+	}
+	server.Close()
 }

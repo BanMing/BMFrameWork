@@ -6,6 +6,7 @@ package tcp
 
 import (
 	"errors"
+	"github.com/sirupsen/logrus"
 	"sync"
 )
 
@@ -23,6 +24,17 @@ const (
 )
 
 const (
+	DialTimeout       = 5  // 连接超时
+	ReconnectInterval = 10 // 重连间隔
+	ReadTimeOut       = 16 // 读超时
+)
+
+const (
+	WriteCap = 204800 // 20万
+	ReadCap  = 204800 // 20万
+)
+
+const (
 	MsgHeadSize = 4 //消息长度
 	MsgIdSize   = 2 //消息Id
 )
@@ -33,3 +45,6 @@ var ErrDupClosed = errors.New("duplication close")
 
 var serverId uint32
 var servers sync.Map
+
+
+var logger = logrus.WithField("component", "net")
