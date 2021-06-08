@@ -6,6 +6,7 @@ package tcp
 
 import (
 	"bmserver/core/network/packet"
+	"bmserver/core/network/session"
 	"bufio"
 	"net"
 	"sync"
@@ -32,8 +33,16 @@ type TCPSession struct {
 	state   int32
 	sid     uint32
 	coder   Codec
+	client  *TCPClient
 
-	client TCPClient
+	userSession *session.Session
+	handler     SessionHandler
+	maxRecvSize uint32
+	maxRecvNum  uint16
+	curRecvTime int64
+	curRecvNum  uint16
+	isProcess   bool
+	routine     *coroutine.Coroutine
 }
 
 func (session *TCPSession) Close() error {

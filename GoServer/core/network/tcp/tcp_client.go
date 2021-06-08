@@ -7,7 +7,9 @@ package tcp
 import (
 	"bmserver/core/network/session"
 	"bmserver/core/routine"
+	"bmserver/message"
 	"fmt"
+	"github.com/golang/protobuf/proto"
 	"net"
 	"sync/atomic"
 	"time"
@@ -88,4 +90,77 @@ func (client *TCPClient) dial() (conn net.Conn, err error) {
 	routine.Go(func() { client.session.read(ReadTimeOut) })
 	routine.Go(func() { client.session.write() })
 	return
+}
+
+func (client *TCPClient) heartbeat() {
+	t := time.NewTicker(1 * time.Second)
+	p := &message.ReqHeartbeat{}
+	defer t.Stop()
+loop:
+	for
+	{
+		select {
+		case <-client.heartClose:
+			break loop
+		case <-t.C:
+			if !client.isRunning() {
+				break loop
+			}
+			client.Send(message.MSGID_MAX_COUNT, p)
+		}
+	}
+	logger.Infof("远程服务器心跳线程退出，Add=%s", client.addr)
+}
+
+func (client *TCPClient) Reconnect() {
+	if !client.isRunning() {
+		return
+	}
+
+	client.connect()
+}
+
+func (client *TCPClient) Send(msgId int32, pbmsg proto.Message) error {
+	if !client.isRunning() {
+		return fmt.Errorf("client:%d is not running", client.cid)
+	}
+	sess := client.session
+	if sess != nil {
+		return sess.Send(msgId, pbmsg)
+	}
+	return fmt.Errorf("client:%d session is nil", client.cid)
+}
+
+func (client *TCPClient) RemoteAddr() net.Addr {
+	return client.session.RemoteAddr()
+}
+
+func (client *TCPClient) Addr() string {
+	return client.addr
+}
+
+func (client *TCPClient) Session() *session.Session {
+	return client.session.userSession
+}
+
+type Role struct {
+	Id int64
+}
+
+func (role *Role) ID() int64 {
+	return role.Id
+}
+
+func (client *TCPClient) SetEntity(roleId int64) {
+	role := &Role{Id: roleId}
+	if client.session != nil {
+		client.session.userSession.SetEntity(role)
+	}
+}
+
+func (client *TCPClient) GetEntity() int64 {
+	if client.session == nil || client.session.userSession == nil || client.session.userSession.Entity() == nil {
+		return 0
+	}
+	return client.session.userSession.Entity().ID()
 }

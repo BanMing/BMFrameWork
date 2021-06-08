@@ -1,0 +1,96 @@
+// Package coroutine
+// @Author:BanMing 
+// @Date  :6/7/2021 10:56 PM
+
+package coroutine
+
+import (
+	"errors"
+	"sync/atomic"
+
+	"bmserver/core/network/packet"
+	"bmserver/core/routine"
+
+	"github.com/sirupsen/logrus"
+)
+
+const RoutineQueLen = 64 // 队列长度
+var logger = logrus.WithField("component", "net")
+
+type Coroutine struct {
+	chRead chan *packet.RecvMessage // 读通道
+	chFunc chan func()              // 处理函数channel
+	close  int32                    // 状态
+	userId int64                    // 用户Id
+}
+
+func NewCoroutine(queCap int, userId int64) *Coroutine {
+	c := &Coroutine{
+		chRead: make(chan *packet.RecvMessage, queCap),
+		chFunc: make(chan func(), queCap),
+		close:  0,
+		userId: userId,
+	}
+	routine.Go(func() {
+		c.process()
+	})
+	return c
+}
+
+func TestCoroutine(chRead chan *packet.RecvMessage, chFunc chan func()) *Coroutine {
+	c := &Coroutine{
+		chRead: chRead,
+		chFunc: chFunc,
+		close:  0,
+		userId: 0,
+	}
+	return c
+}
+
+func (c *Coroutine) isClose() bool {
+	return atomic.LoadInt32(&c.close) == 1
+}
+
+func (c *Coroutine) Close() error {
+	if !atomic.CompareAndSwapInt32(&c.close, 0, 1) {
+		return errors.New("duplication close")
+	}
+
+	close(c.chRead)
+	close(c.chFunc)
+	return nil
+}
+
+func (c *Coroutine) process() {
+loop:
+	for {
+		select {
+		case fn, ok := <-c.chFunc:
+			if !ok {
+				c.chFunc = nil
+				if c.chRead == nil {
+					break loop
+				}
+				continue
+			}
+			if fn == nil {
+				logger.Errorf("Coroutine receive a nil function")
+				continue
+			}
+			routine.Try(fn, nil)
+		case pack, ok := <-c.chRead:
+			if !ok {
+				c.chRead = nil
+				if c.chFunc == nil {
+					break loop
+				}
+				continue
+			}
+			routine.Try(func() {
+				scheduler.Process(pack)
+			}, nil)
+
+		}
+	}
+	c.Close()
+}

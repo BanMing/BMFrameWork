@@ -56,6 +56,21 @@ func (m *BytesBuffer) GetBuffer() []byte {
 	}
 	return nil
 }
+type ReqHeartbeat struct {
+	Uid int64 `protobuf:"varint,1,opt,name=uid" json:"uid"`
+}
+
+func (m *ReqHeartbeat) Reset()                    { *m = ReqHeartbeat{} }
+func (m *ReqHeartbeat) String() string            { return proto.CompactTextString(m) }
+func (*ReqHeartbeat) ProtoMessage()               {}
+func (*ReqHeartbeat) Descriptor() ([]byte, []int) { return fileDescriptor1, []int{0} }
+
+func (m *ReqHeartbeat) GetUid() int64 {
+	if m != nil {
+		return m.Uid
+	}
+	return 0
+}
 
 var fileDescriptor1 = []byte{
 	// 4659 bytes of a gzipped FileDescriptorProto
