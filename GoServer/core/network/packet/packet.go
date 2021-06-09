@@ -17,6 +17,7 @@ var (
 
 type (
 	SendMessage struct {
+		MsgId int32
 		// 消息可以是proto.Message或[]byte
 		// 如果是[]byte表示广播消息，已经提前序列化好
 		Payload    interface{}

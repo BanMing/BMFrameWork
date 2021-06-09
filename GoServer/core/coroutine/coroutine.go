@@ -5,6 +5,7 @@
 package coroutine
 
 import (
+	"bmserver/core/scheduler"
 	"errors"
 	"sync/atomic"
 
@@ -93,4 +94,31 @@ loop:
 		}
 	}
 	c.Close()
+}
+
+func (c *Coroutine) PushTask(fn func(), permitDefeat bool) error {
+	if c.isClose() {
+		return nil
+	}
+
+	if permitDefeat && len(c.chFunc) >= (cap(c.chFunc)*7/10) {
+		logger.Warnf("permitDefeat PushTask chFunc buffer excced, session close", c.userId)
+		return nil
+	}
+
+	if len(c.chFunc) >= cap(c.chFunc) {
+		logger.Warnf("PushTask chFunc buffer excced, session close", c.userId)
+	}
+
+	routine.Try(func() { c.chFunc <- fn }, nil)
+	return nil
+}
+
+func (c *Coroutine) PushPacket(packet *packet.RecvMessage) error {
+	if c.isClose() {
+		return nil
+	}
+
+	routine.Try(func() { c.chRead <- packet }, nil)
+	return nil
 }

@@ -19,7 +19,7 @@ var BattleUdpCodecFactory = func() Codec { return NewBattleCoder() }
 var RobotCodecFactory = func() Codec { return NewRobotCoder() }
 
 type Codec interface {
-	Encode(msgid message.MSGID, payload []byte) []byte
+	Encode(msgid int32, payload []byte) []byte
 	Decode(data []byte) (packet.RecvMessage, error)
 }
 
@@ -35,7 +35,7 @@ func NewOrdinaryCoderErrorNotClose() *OrdinaryCoder {
 	return &OrdinaryCoder{decErrNotClose: true}
 }
 
-func (OrdinaryCoder) Encode(msgid message.MSGID, payload []byte) []byte {
+func (OrdinaryCoder) Encode(msgid int32, payload []byte) []byte {
 	data := make([]byte, MsgHeadSize+MsgIdSize+len(payload))
 	binary.BigEndian.PutUint32(data, uint32(MsgIdSize+len(payload)))
 	binary.BigEndian.PutUint16(data[MsgHeadSize:], uint16(msgid))
@@ -63,7 +63,7 @@ func (o OrdinaryCoder) Decode(data []byte) (packet.RecvMessage, error) {
 	} else {
 		//// todo 可以考虑复用对象
 		//// 帧消息特殊处理
-		//if msgid == uint16(message.MSGID_ClientOperateE) || msgid == uint16(message.MSGID_ReqFrameE) {
+		//if msgid == uint16(int32_ClientOperateE) || msgid == uint16(int32_ReqFrameE) {
 		//	buff := make([]byte, len(data)-MsgIdSize)
 		//	copy(buff, data[MsgIdSize:])
 		//	msg := &message.BytesBuffer{Buffer: buff}
@@ -95,7 +95,7 @@ func NewBattleCoder() *BattleCoder {
 	return &BattleCoder{}
 }
 
-func (BattleCoder) Encode(msgid message.MSGID, payload []byte) []byte {
+func (BattleCoder) Encode(msgid int32, payload []byte) []byte {
 	data := make([]byte, MsgHeadSize+MsgIdSize+len(payload))
 	binary.BigEndian.PutUint32(data, uint32(MsgIdSize+len(payload)))
 	binary.BigEndian.PutUint16(data[MsgHeadSize:], uint16(msgid))
@@ -125,7 +125,7 @@ func NewTestBattleCoder() *TestBattleCoder {
 }
 
 // 模拟客户端
-func (TestBattleCoder) Encode(msgid message.MSGID, payload []byte) []byte {
+func (TestBattleCoder) Encode(msgid int32, payload []byte) []byte {
 	data := make([]byte, MsgIdSize+len(payload))
 	binary.BigEndian.PutUint16(data[0:], uint16(msgid))
 	copy(data[MsgIdSize:], payload)
@@ -155,7 +155,7 @@ func NewRobotCoder() *RobotCoder {
 	return &RobotCoder{}
 }
 
-func (RobotCoder) Encode(msgid message.MSGID, payload []byte) []byte {
+func (RobotCoder) Encode(msgid int32, payload []byte) []byte {
 	data := make([]byte, MsgHeadSize+MsgIdSize+len(payload))
 	binary.BigEndian.PutUint32(data, uint32(MsgIdSize+len(payload)))
 	binary.BigEndian.PutUint16(data[MsgHeadSize:], uint16(msgid))

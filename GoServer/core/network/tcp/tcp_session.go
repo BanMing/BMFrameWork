@@ -5,11 +5,17 @@
 package tcp
 
 import (
+	"bmserver/core/coroutine"
 	"bmserver/core/network/packet"
 	"bmserver/core/network/session"
+	"bmserver/core/scheduler"
 	"bufio"
+	"encoding/binary"
+	"io"
 	"net"
 	"sync"
+	"sync/atomic"
+	"time"
 )
 
 var sessionId uint32
@@ -28,23 +34,152 @@ func StopTcpSession() {
 
 type TCPSession struct {
 	conn    net.Conn
-	chWrite chan *packet.MsgParser // 写通道
-	breader *bufio.Reader          // 读缓冲
-	state   int32
-	sid     uint32
-	coder   Codec
+	chWrite chan *packet.SendMessage // 写通道
+	breader *bufio.Reader            // 读缓冲
+	state   int32                    // 状态
+	sid     uint32                   // 唯一标识
+	coder   Codec                    // 消息编解码
 	client  *TCPClient
 
 	userSession *session.Session
-	handler     SessionHandler
-	maxRecvSize uint32
-	maxRecvNum  uint16
-	curRecvTime int64
-	curRecvNum  uint16
+	handler     session.SessionHandler // 接收到一个消息包给上层处理
+	maxRecvSize uint32                 // 单个包最大收包大小（<=0无限制）
+	maxRecvNum  uint16                 // 每秒最大收包数量(<=0无限制)
+	curRecvTime int64                  // 收包时间
+	curRecvNum  uint16                 // 当前收包数量
 	isProcess   bool
 	routine     *coroutine.Coroutine
 }
 
-func (session *TCPSession) Close() error {
+func newTCPSession(conn net.Conn, coder Codec, handler session.SessionHandler, maxRecvSize uint32, maxRecvNum uint16, isProcess bool, wQueLen, rQueLen int) *TCPSession {
+	tcpSession := &TCPSession{
+		conn:    conn,
+		chWrite: make(chan *packet.SendMessage, wQueLen),
+		breader: bufio.NewReader(conn),
+		state:   TCP_AVAI,
+		sid:     atomic.AddUint32(&sessionId, 1),
+		coder:   coder,
+		handler: handler,
 
+		maxRecvSize: maxRecvSize,
+		maxRecvNum:  maxRecvNum,
+		routine:     nil,
+	}
+
+	tcpSession.userSession = session.NewSession(tcpSession)
+	sessions.Store(tcpSession.sid, tcpSession)
+	tcpSession.isProcess = isProcess
+
+	if tcpSession.isProcess {
+		routine := coroutine.NewCoroutine(rQueLen, int64(tcpSession.sid))
+		tcpSession.SetRoutine(routine)
+	}
+	return tcpSession
+
+}
+
+func (session *TCPSession) TCPClient() *TCPClient {
+	return session.client
+}
+
+func (session *TCPSession) SetRoutine(routine *coroutine.Coroutine) {
+	session.routine = routine
+}
+
+func (session *TCPSession) RemoteAddr() net.Addr { return session.conn.RemoteAddr() }
+
+func (session *TCPSession) Close() error {
+	if !atomic.CompareAndSwapInt32(&session.state, TCP_AVAI, TCP_STOP) {
+		return ErrDupClosed
+	}
+
+	sessions.Delete(session.sid)
+	close(session.chWrite)
+
+	if session.routine != nil {
+		session.routine.PushTask(func() {
+			session.handler.OnSessionClose(session.userSession)
+		}, false)
+		if session.isProcess {
+			session.routine.Close()
+		}
+		session.routine = nil
+	} else {
+		scheduler.PushTask(func() {
+			session.handler.OnSessionClose(session.userSession)
+		})
+	}
+
+	return session.conn.Close()
+}
+
+func (session *TCPSession) isCOnnected() bool {
+	return atomic.LoadInt32(&session.state) == TCP_AVAI
+}
+
+func (session *TCPSession) write() {
+loop:
+	for {
+		select {
+		case msg, ok := <-session.chWrite:
+			if !ok {
+				logger.Debugf("session:%d write is closed", session.sid)
+				break loop
+			}
+			payload, err := msg.Serialize()
+			if err != nil {
+				logger.Errorf("session:%d serialize msg %d failed:%s", session.sid, msg.MsgId, err)
+			}
+			data := session.coder.Encode(msg.MsgId, payload)
+
+			_, errWrite := session.conn.Write(data
+			if errWrite != nil {
+				logger.Errorf("session:%d wirte err:%v", session.sid, errWrite)
+				break loop
+			}
+		}
+	}
+	session.Close()
+}
+
+func (session *TCPSession) read(heartbeat time.Duration) {
+	var head [MsgHeadSize]byte
+	content := make([]byte, bufferSize)
+	for {
+		session.conn.SetReadDeadline(time.Now().Add(time.Second * heartbeat))
+		if _, err := io.ReadFull(session.breader, head[:]); err != nil {
+			if err != io.EOF {
+				logger.Warnf("session:%d read head is not io.EOF err:%s", session.sid, err)
+			}
+			logger.Debugf("session:%d read is closed ,err:%s", session.sid, err)
+			break
+		}
+
+		size := binary.BigEndian.Uint32(head[:])
+		if size > session.maxRecvSize && session.maxRecvSize > 0 {
+			logger.Warnf("session:%d size too big: %d addr=%s", session.sid, size, session.RemoteAddr())
+			break
+		}
+		if session.curRecvNum > session.maxRecvNum && session.maxRecvNum > 0 {
+			logger.Warnf("session:%d recv too many msg: %d ,addr=%s", session.sid, session.curRecvNum, session.RemoteAddr())
+			break
+		}
+
+		if size < MsgIdSize {
+			logger.Errorf("session:%d msg size too small:%d,addr=%s", session.sid, size, session.RemoteAddr())
+			break
+		}
+
+		if size > uint32(len(content)) {
+			content = make([]byte, size)
+		}
+
+		if _,err:=io.ReadFull(session.breader,content[:size]);err!=nil{
+			if err!=io.EOF {
+				logger.Warnf("session:%d read data err:%s, addr=%s", s.sid, err, s.RemoteAddr())
+			}
+			break
+		}
+
+	}
 }

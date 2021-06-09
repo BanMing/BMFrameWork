@@ -16,13 +16,12 @@ import (
 // 1个8核服务器，开4台战斗服
 const queueBackLog = 4096
 
-//var scheduler=
 
 type Scheduler struct {
-	started, stop int32
-	chDead        chan struct{}
-	chFunc        chan func()
-	chPackets     chan *packet.RecvMessage
+	started, stoped int32
+	chDead          chan struct{}
+	chFunc          chan func()
+	chPackets       chan *packet.RecvMessage
 }
 
 func NewScheduler() *Scheduler {
@@ -88,6 +87,39 @@ loop:
 	}
 }
 
-func (sched*Scheduler)Stop()  {
-	
+func (sched *Scheduler) Stop() {
+	if atomic.LoadInt32(&sched.started) == 0 {
+		return
+	}
+
+	if atomic.AddInt32(&sched.stoped, 1) != 1 {
+		return
+	}
+
+	log.Infof("Scheduler ready for stopping...")
+	close(sched.chFunc)
+	close(sched.chPackets)
+
+	select {
+	case <-sched.chDead:
+		log.Infof("Scheduler was stopped gracefully")
+	case <-time.After(60 * time.Second):
+		log.Infof("Stop scheduler timerout,will be shutdown immediately")
+	}
 }
+
+func (sched *Scheduler) PushTask(fn func()) {
+	if atomic.LoadInt32(&sched.stoped) != 0 {
+		return
+	}
+	routine.Try(func() { sched.chFunc <- fn }, nil)
+
+}
+
+func (sched *Scheduler) PushPacket(pack *packet.RecvMessage) {
+	if atomic.LoadInt32(&sched.stoped) != 0 {
+		return
+	}
+	routine.Try(func() { sched.chPackets <- pack }, nil)
+}
+
