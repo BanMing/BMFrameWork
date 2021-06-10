@@ -174,12 +174,43 @@ func (session *TCPSession) read(heartbeat time.Duration) {
 			content = make([]byte, size)
 		}
 
-		if _,err:=io.ReadFull(session.breader,content[:size]);err!=nil{
-			if err!=io.EOF {
+		if _, err := io.ReadFull(session.breader, content[:size]); err != nil {
+			if err != io.EOF {
 				logger.Warnf("session:%d read data err:%s, addr=%s", s.sid, err, s.RemoteAddr())
 			}
 			break
 		}
+		pack, err := session.coder.Decode(content[:size])
+		if err != nil {
+			logger.Warnf("session:%d decode data err:%s,addr=%s", session.sid, err, session.RemoteAddr())
+			return
+		}
 
+		if pack == packet.EmptyRecvPack {
+			continue
+		}
+
+		if session.curRecvTime != time.Now().Unix() {
+			session.curRecvTime = time.Now().Unix()
+			session.curRecvNum = 0
+		}
+		session.curRecvNum++
+		pack.Session = session.userSession
+
+		// 心跳直接回复
+		//if msg, ok := pack.Payload.(*message.ReqHeartbeat); ok {
+		//	response := &message.ResHeartbeat{Uid: msg.Uid, ServerUnixTime: time.Now().Unix() * 1000}
+		//	s.Send(message.MSGID_ResHeartbeatE, response)
+		//	continue
+		//}
+
+		if session.routine != nil {
+			// 自身逻辑线程处理
+			session.routine.PushPacket(&pack)
+		} else {
+			// 主线程处理
+			scheduler.PushPacket(&pack)
+		}
 	}
+	session.Close()
 }

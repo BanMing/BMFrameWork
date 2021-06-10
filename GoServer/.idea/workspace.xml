@@ -3,12 +3,7 @@
   <component name="ChangeListManager">
     <list default="true" id="7fd73b32-cc60-45a7-b71d-ab2568188582" name="Default Changelist" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/core/coroutine/coroutine.go" beforeDir="false" afterPath="$PROJECT_DIR$/core/coroutine/coroutine.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/core/network/packet/packet.go" beforeDir="false" afterPath="$PROJECT_DIR$/core/network/packet/packet.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/core/network/tcp/codec.go" beforeDir="false" afterPath="$PROJECT_DIR$/core/network/tcp/codec.go" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/core/network/tcp/tcp_session.go" beforeDir="false" afterPath="$PROJECT_DIR$/core/network/tcp/tcp_session.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/core/scheduler/api.go" beforeDir="false" afterPath="$PROJECT_DIR$/core/scheduler/api.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/core/scheduler/scheduler.go" beforeDir="false" afterPath="$PROJECT_DIR$/core/scheduler/scheduler.go" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
