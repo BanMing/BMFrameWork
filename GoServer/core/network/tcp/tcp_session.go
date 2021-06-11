@@ -8,9 +8,13 @@ import (
 	"bmserver/core/coroutine"
 	"bmserver/core/network/packet"
 	"bmserver/core/network/session"
+	"bmserver/core/routine"
 	"bmserver/core/scheduler"
+	"bmserver/message"
 	"bufio"
 	"encoding/binary"
+	"fmt"
+	"github.com/golang/protobuf/proto"
 	"io"
 	"net"
 	"sync"
@@ -132,7 +136,7 @@ loop:
 			}
 			data := session.coder.Encode(msg.MsgId, payload)
 
-			_, errWrite := session.conn.Write(data
+			_, errWrite := session.conn.Write(data)
 			if errWrite != nil {
 				logger.Errorf("session:%d wirte err:%v", session.sid, errWrite)
 				break loop
@@ -176,7 +180,7 @@ func (session *TCPSession) read(heartbeat time.Duration) {
 
 		if _, err := io.ReadFull(session.breader, content[:size]); err != nil {
 			if err != io.EOF {
-				logger.Warnf("session:%d read data err:%s, addr=%s", s.sid, err, s.RemoteAddr())
+				logger.Warnf("session:%d read data err:%s, addr=%s", session.sid, err, session.RemoteAddr())
 			}
 			break
 		}
@@ -214,3 +218,37 @@ func (session *TCPSession) read(heartbeat time.Duration) {
 	}
 	session.Close()
 }
+
+func (session *TCPSession) send(msg *packet.SendMessage) error {
+	if !session.isCOnnected() {
+		return fmt.Errorf("session is closed:%s", session.RemoteAddr().String())
+	}
+
+	if len(session.chWrite) >= cap(session.chWrite) {
+		logger.Warnf("send buffer excced,session %s close", session.RemoteAddr())
+
+		// 立即断开 走重连的流程
+		session.Close()
+		return fmt.Errorf("send buffer excced: %s", session.RemoteAddr())
+	}
+
+	routine.Try(func() {
+		session.chWrite <- msg
+	}, nil)
+
+	return nil
+}
+
+func (s *TCPSession) Send(msgid int32, pbmsg proto.Message) error {
+	return s.send(&packet.SendMessage{MsgId: msgid, Payload: pbmsg})
+}
+
+func (s *TCPSession) SendData(msgid message.MSGID, data []byte) error {
+	return s.send(&packet.SendMessage{MsgId: int32(msgid), Payload: data})
+}
+
+func (s *TCPSession) SendDataNotEncode(msgid message.MSGID, data []byte) error {
+	// 暂时未实现
+	return nil
+}
+

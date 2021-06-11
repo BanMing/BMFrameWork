@@ -12,7 +12,7 @@ import (
 type (
 	sender interface {
 		RemoteAddr() net.Addr
-		Send(packet packet.BasePacket) error
+		Send(packet packet.SendMessage) error
 		SendData(data []byte) error
 		Close() error
 	}
