@@ -20,7 +20,7 @@ type TCPServer struct {
 	state     int32        // 状态
 	addr      string       // 监听地址
 	heartbeat int64        // 心跳超时时间
-	//codecFactory func() Codec
+	codecFactory func() Codec
 }
 
 func (server *TCPServer) Close() error {
@@ -36,7 +36,7 @@ func StartTcpServer(addr string, handler session.SessionHandler, heartbeat int64
 	return StartTcpProcessServer(addr, handler, heartbeat, maxRecvSize, maxRecvNum, isProcess, WriteQueLen, ReadQueLen)
 }
 
-func StartTcpProcessServer(addr string, handler session.SessionHandler, heartbeat int64,, maxRecvSize uint32, maxRecvNum uint16, isProcess bool, wQueLen, rQueLen int) error {
+func StartTcpProcessServer(addr string, handler session.SessionHandler, heartbeat int64, maxRecvSize uint32, maxRecvNum uint16, isProcess bool, wQueLen, rQueLen int) error {
 	if handler == nil {
 		return fmt.Errorf("SessionHandler can not be nil")
 	}
@@ -46,13 +46,13 @@ func StartTcpProcessServer(addr string, handler session.SessionHandler, heartbea
 	if err != nil {
 		fmt.Errorf("tcp listen on %s failed,errstr:#{err.Error()}")
 	}
-	ts := &TCPServer{
+	tcpServer := &TCPServer{
 		sid:       atomic.AddUint32(&serverId, 1),
 		listener:  listen,
 		state:     TCP_AVAI,
 		heartbeat: heartbeat,
 	}
-	servers.Store(ts.sid, ts)
+	servers.Store(tcpServer.sid, tcpServer)
 
 	// check availability
 	if wQueLen <= 0 {
@@ -64,8 +64,9 @@ func StartTcpProcessServer(addr string, handler session.SessionHandler, heartbea
 	}
 
 	routine.Go(func() {
-		ts.
+		tcpServer.start(handler, maxRecvSize, maxRecvNum, isProcess, wQueLen, rQueLen)
 	})
+	return nil
 }
 
 func (server *TCPServer) start(handler session.SessionHandler, maxRecvSize uint32, maxRecvNum uint16, isProcess bool, wQueLen, rQueLen int) {
@@ -76,7 +77,7 @@ func (server *TCPServer) start(handler session.SessionHandler, maxRecvSize uint3
 			break
 		}
 
-		tcpSession := newTcpSesion(conn, server.codeFactory(), handler, maxRecvSize, maxRecvNum, isProcess, wQueLen, rQueLen)
+		tcpSession := newTCPSession(conn, server.codecFactory(), handler, maxRecvSize, maxRecvNum, isProcess, wQueLen, rQueLen)
 		routine.Go(func() {
 			tcpSession.read(time.Duration(server.heartbeat))
 		})

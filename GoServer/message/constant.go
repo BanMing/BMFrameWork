@@ -10,7 +10,7 @@ type MSGID int32
 
 const (
 	MSGID_Undefine_ MSGID =0
-	MSGID_MAX_COUNT MSGID = 65536
+	MSGID_MAX_COUNT int32 = 65536
 )
 
 func (x MSGID) String() string {

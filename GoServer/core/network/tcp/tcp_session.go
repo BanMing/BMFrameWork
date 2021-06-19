@@ -43,7 +43,7 @@ type TCPSession struct {
 	state   int32                    // 状态
 	sid     uint32                   // 唯一标识
 	coder   Codec                    // 消息编解码
-	client  *TCPClient
+	client  *TCPClient               // 作为客户端连接时，使用
 
 	userSession *session.Session
 	handler     session.SessionHandler // 接收到一个消息包给上层处理
@@ -82,42 +82,9 @@ func newTCPSession(conn net.Conn, coder Codec, handler session.SessionHandler, m
 
 }
 
-func (session *TCPSession) TCPClient() *TCPClient {
-	return session.client
-}
+// Private Method
 
-func (session *TCPSession) SetRoutine(routine *coroutine.Coroutine) {
-	session.routine = routine
-}
-
-func (session *TCPSession) RemoteAddr() net.Addr { return session.conn.RemoteAddr() }
-
-func (session *TCPSession) Close() error {
-	if !atomic.CompareAndSwapInt32(&session.state, TCP_AVAI, TCP_STOP) {
-		return ErrDupClosed
-	}
-
-	sessions.Delete(session.sid)
-	close(session.chWrite)
-
-	if session.routine != nil {
-		session.routine.PushTask(func() {
-			session.handler.OnSessionClose(session.userSession)
-		}, false)
-		if session.isProcess {
-			session.routine.Close()
-		}
-		session.routine = nil
-	} else {
-		scheduler.PushTask(func() {
-			session.handler.OnSessionClose(session.userSession)
-		})
-	}
-
-	return session.conn.Close()
-}
-
-func (session *TCPSession) isCOnnected() bool {
+func (session *TCPSession) isConnected() bool {
 	return atomic.LoadInt32(&session.state) == TCP_AVAI
 }
 
@@ -220,7 +187,7 @@ func (session *TCPSession) read(heartbeat time.Duration) {
 }
 
 func (session *TCPSession) send(msg *packet.SendMessage) error {
-	if !session.isCOnnected() {
+	if !session.isConnected() {
 		return fmt.Errorf("session is closed:%s", session.RemoteAddr().String())
 	}
 
@@ -239,16 +206,52 @@ func (session *TCPSession) send(msg *packet.SendMessage) error {
 	return nil
 }
 
-func (s *TCPSession) Send(msgid int32, pbmsg proto.Message) error {
-	return s.send(&packet.SendMessage{MsgId: msgid, Payload: pbmsg})
+//  Public Method
+
+func (session *TCPSession) TCPClient() *TCPClient {
+	return session.client
 }
 
-func (s *TCPSession) SendData(msgid message.MSGID, data []byte) error {
-	return s.send(&packet.SendMessage{MsgId: int32(msgid), Payload: data})
+func (session *TCPSession) SetRoutine(routine *coroutine.Coroutine) {
+	session.routine = routine
 }
 
-func (s *TCPSession) SendDataNotEncode(msgid message.MSGID, data []byte) error {
+func (session *TCPSession) RemoteAddr() net.Addr { return session.conn.RemoteAddr() }
+
+func (session *TCPSession) Close() error {
+	if !atomic.CompareAndSwapInt32(&session.state, TCP_AVAI, TCP_STOP) {
+		return ErrDupClosed
+	}
+
+	sessions.Delete(session.sid)
+	close(session.chWrite)
+
+	if session.routine != nil {
+		session.routine.PushTask(func() {
+			session.handler.OnSessionClose(session.userSession)
+		}, false)
+		if session.isProcess {
+			session.routine.Close()
+		}
+		session.routine = nil
+	} else {
+		scheduler.PushTask(func() {
+			session.handler.OnSessionClose(session.userSession)
+		})
+	}
+
+	return session.conn.Close()
+}
+
+func (session *TCPSession) Send(msgid int32, pbmsg proto.Message) error {
+	return session.send(&packet.SendMessage{MsgId: msgid, Payload: pbmsg})
+}
+
+func (session *TCPSession) SendData(msgid message.MSGID, data []byte) error {
+	return session.send(&packet.SendMessage{MsgId: int32(msgid), Payload: data})
+}
+
+func (session *TCPSession) SendDataNotEncode(msgid message.MSGID, data []byte) error {
 	// 暂时未实现
 	return nil
 }
-

@@ -7,4 +7,5 @@ package packet
 type BasePacket interface {
 	MsgId() int32
 	Data() []byte
+	Message() interface{}
 }

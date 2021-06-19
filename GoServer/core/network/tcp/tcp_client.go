@@ -7,6 +7,7 @@ package tcp
 import (
 	"bmserver/core/network/session"
 	"bmserver/core/routine"
+	"bmserver/core/scheduler"
 	"bmserver/message"
 	"fmt"
 	"github.com/golang/protobuf/proto"
@@ -83,7 +84,7 @@ func (client *TCPClient) dial() (conn net.Conn, err error) {
 		return
 	}
 
-	tcpSession := newTcpSession(conn, client.codecFactory(), client.handler, 0, 0, false, WriteCap, ReadCap)
+	tcpSession := newTCPSession(conn, client.codecFactory(), client.handler, 0, 0, false, WriteCap, ReadCap)
 	client.session = tcpSession
 	tcpSession.client = client
 	scheduler.PushTask(func() { client.handler.OnSessionCreate(tcpSession.userSession) })

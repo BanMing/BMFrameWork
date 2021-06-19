@@ -2,9 +2,15 @@
 <project version="4">
   <component name="ChangeListManager">
     <list default="true" id="7fd73b32-cc60-45a7-b71d-ab2568188582" name="Default Changelist" comment="">
+      <change afterPath="$PROJECT_DIR$/core/network/packet/proto/proto_msg_parser.go" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/core/network/packet/proto/proto_packet.go" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/core/network/session/session.go" beforeDir="false" afterPath="$PROJECT_DIR$/core/network/session/session.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/core/network/packet/base_packet.go" beforeDir="false" afterPath="$PROJECT_DIR$/core/network/packet/base_packet.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/core/network/packet/packet_parser.go" beforeDir="false" afterPath="$PROJECT_DIR$/core/network/packet/base_parser.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/core/network/tcp/tcp_client.go" beforeDir="false" afterPath="$PROJECT_DIR$/core/network/tcp/tcp_client.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/core/network/tcp/tcp_server.go" beforeDir="false" afterPath="$PROJECT_DIR$/core/network/tcp/tcp_server.go" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/core/network/tcp/tcp_session.go" beforeDir="false" afterPath="$PROJECT_DIR$/core/network/tcp/tcp_session.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/message/constant.go" beforeDir="false" afterPath="$PROJECT_DIR$/message/constant.go" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/../UnityClient/Assets/BMBaseCore" beforeDir="false" afterPath="$PROJECT_DIR$/../UnityClient/Assets/BMBaseCore" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
@@ -19,7 +25,7 @@
       </list>
     </option>
   </component>
-  <component name="GOROOT" url="file://$PROJECT_DIR$/../../../../Go/go1.16.2" />
+  <component name="GOROOT" url="file://$PROJECT_DIR$/../../Go/SDK/go1.16.4" />
   <component name="Git.Settings">
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$/.." />
   </component>
@@ -56,11 +62,12 @@
     <property name="go.import.settings.migrated" value="true" />
     <property name="go.sdk.automatically.set" value="true" />
     <property name="go.tried.to.enable.integration.vgo.integrator" value="true" />
-    <property name="last_opened_file_path" value="$PROJECT_DIR$/../../../github/leafserver" />
+    <property name="last_opened_file_path" value="$USER_HOME$" />
     <property name="settings.editor.selected.configurable" value="preferences.keymap" />
   </component>
   <component name="RecentsManager">
     <key name="MoveFile.RECENT_KEYS">
+      <recent name="D:\Code\BMFrameWork\GoServer\core\network\packet\proto" />
       <recent name="D:\Code\BMFrameWork\GoServer\core\network\session" />
       <recent name="D:\Code\BMFrameWork\GoServer\cmd" />
       <recent name="D:\Code\BMFrameWork\GoServer\samplenet" />
