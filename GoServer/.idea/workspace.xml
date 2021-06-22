@@ -2,16 +2,9 @@
 <project version="4">
   <component name="ChangeListManager">
     <list default="true" id="7fd73b32-cc60-45a7-b71d-ab2568188582" name="Default Changelist" comment="">
-      <change afterPath="$PROJECT_DIR$/core/network/packet/proto/proto_msg_parser.go" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/core/network/packet/proto/proto_packet.go" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/cmd/test_code/main.go" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/core/network/packet/base_packet.go" beforeDir="false" afterPath="$PROJECT_DIR$/core/network/packet/base_packet.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/core/network/packet/packet_parser.go" beforeDir="false" afterPath="$PROJECT_DIR$/core/network/packet/base_parser.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/core/network/tcp/tcp_client.go" beforeDir="false" afterPath="$PROJECT_DIR$/core/network/tcp/tcp_client.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/core/network/tcp/tcp_server.go" beforeDir="false" afterPath="$PROJECT_DIR$/core/network/tcp/tcp_server.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/core/network/tcp/tcp_session.go" beforeDir="false" afterPath="$PROJECT_DIR$/core/network/tcp/tcp_session.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/message/constant.go" beforeDir="false" afterPath="$PROJECT_DIR$/message/constant.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../UnityClient/Assets/BMBaseCore" beforeDir="false" afterPath="$PROJECT_DIR$/../UnityClient/Assets/BMBaseCore" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/core/network/packet/proto/proto_msg_parser.go" beforeDir="false" afterPath="$PROJECT_DIR$/core/network/packet/proto/proto_msg_parser.go" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -73,7 +66,7 @@
       <recent name="D:\Code\BMFrameWork\GoServer\samplenet" />
     </key>
   </component>
-  <component name="RunManager" selected="Go Build.go build bmserver/cmd/samplenet">
+  <component name="RunManager" selected="Go Build.go build bmserver/cmd/test_code">
     <configuration name="go build GoNet/samplenet/tcp" type="GoApplicationRunConfiguration" factoryName="Go Application" temporary="true" nameIsGenerated="true">
       <module name="GoServer" />
       <working_directory value="$PROJECT_DIR$" />
@@ -92,8 +85,18 @@
       <filePath value="$PROJECT_DIR$/cmd/samplenet/main.go" />
       <method v="2" />
     </configuration>
+    <configuration name="go build bmserver/cmd/test_code" type="GoApplicationRunConfiguration" factoryName="Go Application" temporary="true" nameIsGenerated="true">
+      <module name="GoServer" />
+      <working_directory value="$PROJECT_DIR$" />
+      <kind value="PACKAGE" />
+      <package value="bmserver/cmd/test_code" />
+      <directory value="$PROJECT_DIR$" />
+      <filePath value="$PROJECT_DIR$/cmd/test_code/main.go" />
+      <method v="2" />
+    </configuration>
     <recent_temporary>
       <list>
+        <item itemvalue="Go Build.go build bmserver/cmd/test_code" />
         <item itemvalue="Go Build.go build bmserver/cmd/samplenet" />
         <item itemvalue="Go Build.go build GoNet/samplenet/tcp" />
       </list>
