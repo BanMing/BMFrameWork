@@ -6,7 +6,10 @@ package proto
 
 import (
 	"bmserver/core/network/packet"
+	"bmserver/message"
 	"encoding/binary"
+	"fmt"
+	"github.com/golang/protobuf/proto"
 	"reflect"
 )
 
@@ -44,18 +47,19 @@ func (receiver *ProtoMsgParser) Encode(packet packet.BasePacket) []byte {
 
 func (receiver *ProtoMsgParser) Decode(data []byte) (packet.BasePacket, error) {
 	if receiver.littleEndian {
+		return nil, nil
 	} else {
-		msgId := binary.BigEndian.Uint16(data)
-		size := len(data)
-		var buf = make([]byte, size-MsgIdSize)
-		copy(buf, data[MsgIdSize:])
-
-		reflect.New(h.typ).Interface().(proto.Message)
-
-		var packet = &ProtoPacket{
-			msgId: int32(msgId),
-			data:  buf,
-			Msg:,
+		msgId := int32(binary.BigEndian.Uint16(data))
+		if _, ok := message.ProtoMsgMap[msgId]; ok {
+			pbMsg := reflect.New(message.ProtoMsgMap[msgId]).Interface().(proto.Message)
+			pbbuf := proto.NewBuffer(data[MsgIdSize:])
+			if err := pbbuf.Unmarshal(pbMsg); err != nil {
+				return nil, fmt.Errorf("解码错误: MsgId=%d, Length=%v Error=%v", msgId, MsgIdSize, err)
+			}
+			packet := Packet{msgId: msgId, data: nil, msg: pbMsg}
+			return &packet, nil
+		} else {
+			return nil, fmt.Errorf("msg id : %d  is no rigister in message map!", msgId)
 		}
 	}
 }

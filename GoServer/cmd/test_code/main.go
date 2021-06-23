@@ -10,7 +10,18 @@ import (
 )
 
 func main() {
+	test := map[int]string{
+		1: "sss",
+		3: "wwwww"}
 
+	fmt.Println(test[2])
+	if _, ok := test[3]; ok {
+		fmt.Println("@@@@@@@@@@@@@")
+	}
+
+	if _, ok := test[2]; ok {
+		fmt.Println("***************")
+	}
 }
 
 func endianTest() {

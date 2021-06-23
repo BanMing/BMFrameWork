@@ -87,7 +87,7 @@ loop:
 	}
 }
 
-func (sched *Scheduler) Stop() {
+func (sched *Scheduler) top() {
 	if atomic.LoadInt32(&sched.started) == 0 {
 		return
 	}

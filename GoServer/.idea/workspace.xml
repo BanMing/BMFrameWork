@@ -2,9 +2,12 @@
 <project version="4">
   <component name="ChangeListManager">
     <list default="true" id="7fd73b32-cc60-45a7-b71d-ab2568188582" name="Default Changelist" comment="">
-      <change afterPath="$PROJECT_DIR$/cmd/test_code/main.go" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/message/proto_msg_map.go" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/cmd/test_code/main.go" beforeDir="false" afterPath="$PROJECT_DIR$/cmd/test_code/main.go" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/core/network/packet/proto/proto_msg_parser.go" beforeDir="false" afterPath="$PROJECT_DIR$/core/network/packet/proto/proto_msg_parser.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/core/network/packet/proto/proto_packet.go" beforeDir="false" afterPath="$PROJECT_DIR$/core/network/packet/proto/proto_packet.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/core/scheduler/scheduler.go" beforeDir="false" afterPath="$PROJECT_DIR$/core/scheduler/scheduler.go" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -18,7 +21,7 @@
       </list>
     </option>
   </component>
-  <component name="GOROOT" url="file://$PROJECT_DIR$/../../Go/SDK/go1.16.4" />
+  <component name="GOROOT" url="file:///usr/local/go" />
   <component name="Git.Settings">
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$/.." />
   </component>
@@ -56,7 +59,7 @@
     <property name="go.sdk.automatically.set" value="true" />
     <property name="go.tried.to.enable.integration.vgo.integrator" value="true" />
     <property name="last_opened_file_path" value="$USER_HOME$" />
-    <property name="settings.editor.selected.configurable" value="preferences.keymap" />
+    <property name="settings.editor.selected.configurable" value="go" />
   </component>
   <component name="RecentsManager">
     <key name="MoveFile.RECENT_KEYS">

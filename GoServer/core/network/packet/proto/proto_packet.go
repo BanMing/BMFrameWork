@@ -6,20 +6,21 @@ package proto
 
 import "github.com/golang/protobuf/proto"
 
-type ProtoPacket struct {
+type Packet struct {
 	msgId int32
 	data  []byte
-	Msg   proto.Message
+	msg   proto.Message
 }
 
-func (packet *ProtoPacket) MsgId() int32 {
+func (packet *Packet) MsgId() int32 {
 	return packet.msgId
 }
 
-func (packet *ProtoPacket) Data() []byte {
-	return packet.data
+func (packet *Packet) Data() []byte {
+	data, _ := proto.Marshal(packet.msg)
+	return data
 }
 
-func (packet *ProtoPacket) Message() interface{} {
-	return packet.Msg
+func (packet *Packet) Message() interface{} {
+	return packet.msg
 }
