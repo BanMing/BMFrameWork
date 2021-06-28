@@ -5,7 +5,7 @@
 package tcp
 
 import (
-	"bmserver/core/network/packet"
+	packet2 "bmserver/core/packet"
 	"bmserver/core/route"
 	"bmserver/message"
 	"encoding/binary"
@@ -20,7 +20,7 @@ var RobotCodecFactory = func() Codec { return NewRobotCoder() }
 
 type Codec interface {
 	Encode(msgid int32, payload []byte) []byte
-	Decode(data []byte) (packet.RecvMessage, error)
+	Decode(data []byte) (packet2.RecvMessage, error)
 }
 
 type OrdinaryCoder struct {
@@ -43,11 +43,11 @@ func (OrdinaryCoder) Encode(msgid int32, payload []byte) []byte {
 	return data
 }
 
-func (o OrdinaryCoder) Decode(data []byte) (packet.RecvMessage, error) {
+func (o OrdinaryCoder) Decode(data []byte) (packet2.RecvMessage, error) {
 	msgid := binary.BigEndian.Uint16(data[0:MsgIdSize])
 	handler, err := route.FindHandler(int32(msgid))
 	if err != nil {
-		return packet.EmptyRecvPack, err
+		return packet2.EmptyRecvPack, err
 	}
 
 	size := len(data)
@@ -59,7 +59,7 @@ func (o OrdinaryCoder) Decode(data []byte) (packet.RecvMessage, error) {
 			Msgid:   int32(msgid),
 			Payload: buf,
 		}
-		return packet.RecvMessage{Handler: handler, Payload: pbMsg}, nil
+		return packet2.RecvMessage{Handler: handler, Payload: pbMsg}, nil
 	} else {
 		//// todo 可以考虑复用对象
 		//// 帧消息特殊处理
@@ -75,14 +75,14 @@ func (o OrdinaryCoder) Decode(data []byte) (packet.RecvMessage, error) {
 		pbbuf := proto.NewBuffer(data[MsgIdSize:])
 		if err := pbbuf.Unmarshal(pbMsg); err != nil {
 			if o.decErrNotClose {
-				return packet.EmptyRecvPack, nil
+				return packet2.EmptyRecvPack, nil
 			} else {
-				return packet.EmptyRecvPack, fmt.Errorf("解码错误: MsgId=%d, Length=%v Error=%v", msgid, size-MsgIdSize, err)
+				return packet2.EmptyRecvPack, fmt.Errorf("解码错误: MsgId=%d, Length=%v Error=%v", msgid, size-MsgIdSize, err)
 			}
 
 		}
 
-		return packet.RecvMessage{Handler: handler, Payload: pbMsg}, nil
+		return packet2.RecvMessage{Handler: handler, Payload: pbMsg}, nil
 	}
 
 }
@@ -103,18 +103,18 @@ func (BattleCoder) Encode(msgid int32, payload []byte) []byte {
 	return data
 }
 
-func (BattleCoder) Decode(data []byte) (packet.RecvMessage, error) {
+func (BattleCoder) Decode(data []byte) (packet2.RecvMessage, error) {
 	msgid := binary.BigEndian.Uint16(data[0:MsgIdSize])
 	handler, err := route.FindHandler(int32(msgid))
 	if err != nil {
-		return packet.RecvMessage{}, err
+		return packet2.RecvMessage{}, err
 	}
 
 	buff := make([]byte, len(data)-MsgIdSize)
 	copy(buff, data[MsgIdSize:])
 	msg := &message.BytesBuffer{Buffer: buff}
 
-	return packet.RecvMessage{Handler: handler, Payload: msg}, nil
+	return packet2.RecvMessage{Handler: handler, Payload: msg}, nil
 }
 
 type TestBattleCoder struct {
@@ -132,19 +132,19 @@ func (TestBattleCoder) Encode(msgid int32, payload []byte) []byte {
 	return data
 }
 
-func (TestBattleCoder) Decode(data []byte) (packet.RecvMessage, error) {
+func (TestBattleCoder) Decode(data []byte) (packet2.RecvMessage, error) {
 	binary.BigEndian.Uint32(data[0:MsgHeadSize])
 	msgid := binary.BigEndian.Uint16(data[MsgHeadSize : MsgIdSize+MsgHeadSize])
 	handler, err := route.FindHandler(int32(msgid))
 	if err != nil {
-		return packet.RecvMessage{}, err
+		return packet2.RecvMessage{}, err
 	}
 
 	buff := make([]byte, len(data)-MsgIdSize-MsgHeadSize)
 	copy(buff, data[MsgIdSize:])
 	msg := &message.BytesBuffer{Buffer: buff}
 
-	return packet.RecvMessage{Handler: handler, Payload: msg}, nil
+	return packet2.RecvMessage{Handler: handler, Payload: msg}, nil
 }
 
 //模拟客户端
@@ -163,11 +163,11 @@ func (RobotCoder) Encode(msgid int32, payload []byte) []byte {
 	return data
 }
 
-func (RobotCoder) Decode(data []byte) (packet.RecvMessage, error) {
+func (RobotCoder) Decode(data []byte) (packet2.RecvMessage, error) {
 	msgid := binary.BigEndian.Uint16(data[0:MsgIdSize])
 	handler, _ := route.NewTestHandler(int32(msgid))
 	buff := make([]byte, len(data)-MsgIdSize)
 	copy(buff, data[MsgIdSize:])
 	msg := &message.BytesBuffer{Buffer: buff}
-	return packet.RecvMessage{Handler: handler, Payload: msg}, nil
+	return packet2.RecvMessage{Handler: handler, Payload: msg}, nil
 }

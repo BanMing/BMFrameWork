@@ -5,7 +5,7 @@
 package scheduler
 
 import (
-	"bmserver/core/network/packet"
+	packet2 "bmserver/core/packet"
 	"bmserver/core/routine"
 	"bmserver/core/timer"
 	log "github.com/sirupsen/logrus"
@@ -21,18 +21,18 @@ type Scheduler struct {
 	started, stoped int32
 	chDead          chan struct{}
 	chFunc          chan func()
-	chPackets       chan *packet.RecvMessage
+	chPackets       chan *packet2.RecvMessage
 }
 
 func NewScheduler() *Scheduler {
 	return &Scheduler{
 		chDead:    make(chan struct{}),
 		chFunc:    make(chan func(), queueBackLog),
-		chPackets: make(chan *packet.RecvMessage, queueBackLog),
+		chPackets: make(chan *packet2.RecvMessage, queueBackLog),
 	}
 }
 
-func Process(pack *packet.RecvMessage) {
+func Process(pack *packet2.RecvMessage) {
 	var (
 		session = pack.Session
 		handler = pack.Handler
@@ -87,7 +87,7 @@ loop:
 	}
 }
 
-func (sched *Scheduler) top() {
+func (sched *Scheduler) Stop() {
 	if atomic.LoadInt32(&sched.started) == 0 {
 		return
 	}
@@ -116,7 +116,7 @@ func (sched *Scheduler) PushTask(fn func()) {
 
 }
 
-func (sched *Scheduler) PushPacket(pack *packet.RecvMessage) {
+func (sched *Scheduler) PushPacket(pack *packet2.RecvMessage) {
 	if atomic.LoadInt32(&sched.stoped) != 0 {
 		return
 	}

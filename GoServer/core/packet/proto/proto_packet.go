@@ -17,8 +17,7 @@ func (packet *Packet) MsgId() int32 {
 }
 
 func (packet *Packet) Data() []byte {
-	data, _ := proto.Marshal(packet.msg)
-	return data
+	return packet.data
 }
 
 func (packet *Packet) Message() interface{} {

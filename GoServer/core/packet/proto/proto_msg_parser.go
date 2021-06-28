@@ -5,7 +5,7 @@
 package proto
 
 import (
-	"bmserver/core/network/packet"
+	packet2 "bmserver/core/packet"
 	"bmserver/message"
 	"encoding/binary"
 	"fmt"
@@ -28,7 +28,7 @@ func NewProtoMsgParser(littleEndian bool) *ProtoMsgParser {
 	return &ProtoMsgParser{littleEndian: littleEndian}
 }
 
-func (receiver *ProtoMsgParser) Encode(packet packet.BasePacket) []byte {
+func (receiver *ProtoMsgParser) Encode(packet packet2.BasePacket) []byte {
 	dataLen := len(packet.Data())
 	msg := make([]byte, receiver.msgSizeLen+receiver.msgIdLen+dataLen)
 
@@ -45,21 +45,24 @@ func (receiver *ProtoMsgParser) Encode(packet packet.BasePacket) []byte {
 	return msg
 }
 
-func (receiver *ProtoMsgParser) Decode(data []byte) (packet.BasePacket, error) {
+func (receiver *ProtoMsgParser) Decode(data []byte) (packet2.BasePacket, error) {
+	msgId := int32(0)
 	if receiver.littleEndian {
-		return nil, nil
+		msgId = int32(binary.LittleEndian.Uint16(data))
 	} else {
-		msgId := int32(binary.BigEndian.Uint16(data))
-		if _, ok := message.ProtoMsgMap[msgId]; ok {
-			pbMsg := reflect.New(message.ProtoMsgMap[msgId]).Interface().(proto.Message)
-			pbbuf := proto.NewBuffer(data[MsgIdSize:])
-			if err := pbbuf.Unmarshal(pbMsg); err != nil {
-				return nil, fmt.Errorf("解码错误: MsgId=%d, Length=%v Error=%v", msgId, MsgIdSize, err)
-			}
-			packet := Packet{msgId: msgId, data: nil, msg: pbMsg}
-			return &packet, nil
-		} else {
-			return nil, fmt.Errorf("msg id : %d  is no rigister in message map!", msgId)
+		msgId = int32(binary.BigEndian.Uint16(data))
+	}
+
+	if _, ok := message.ProtoMsgMap[msgId]; ok {
+		pbMsg := reflect.New(message.ProtoMsgMap[msgId]).Interface().(proto.Message)
+		pbbuf := proto.NewBuffer(data[MsgIdSize:])
+		if err := pbbuf.Unmarshal(pbMsg); err != nil {
+			return nil, fmt.Errorf("解码错误: MsgId=%d, Length=%v Error=%v", msgId, MsgIdSize, err)
 		}
+		packet := Packet{msgId: msgId, msg: pbMsg}
+		copy(packet.data, data[MsgIdSize:])
+		return &packet, nil
+	} else {
+		return nil, fmt.Errorf("msg id : %d  is no rigister in message map!", msgId)
 	}
 }

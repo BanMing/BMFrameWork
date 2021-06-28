@@ -5,14 +5,14 @@
 package session
 
 import (
-	"bmserver/core/network/packet"
+	packet2 "bmserver/core/packet"
 	"net"
 )
 
 type (
 	sender interface {
 		RemoteAddr() net.Addr
-		Send(packet packet.SendMessage) error
+		Send(packet packet2.SendMessage) error
 		SendData(data []byte) error
 		Close() error
 	}

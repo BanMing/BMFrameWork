@@ -6,8 +6,8 @@ package tcp
 
 import (
 	"bmserver/core/coroutine"
-	"bmserver/core/network/packet"
 	"bmserver/core/network/session"
+	packet2 "bmserver/core/packet"
 	"bmserver/core/routine"
 	"bmserver/core/scheduler"
 	"bmserver/message"
@@ -38,12 +38,12 @@ func StopTcpSession() {
 
 type TCPSession struct {
 	conn    net.Conn
-	chWrite chan *packet.SendMessage // 写通道
-	breader *bufio.Reader            // 读缓冲
-	state   int32                    // 状态
-	sid     uint32                   // 唯一标识
-	coder   Codec                    // 消息编解码
-	client  *TCPClient               // 作为客户端连接时，使用
+	chWrite chan *packet2.SendMessage // 写通道
+	breader *bufio.Reader             // 读缓冲
+	state   int32                     // 状态
+	sid     uint32                    // 唯一标识
+	coder   Codec                     // 消息编解码
+	client  *TCPClient                // 作为客户端连接时，使用
 
 	userSession *session.Session
 	handler     session.SessionHandler // 接收到一个消息包给上层处理
@@ -58,7 +58,7 @@ type TCPSession struct {
 func newTCPSession(conn net.Conn, coder Codec, handler session.SessionHandler, maxRecvSize uint32, maxRecvNum uint16, isProcess bool, wQueLen, rQueLen int) *TCPSession {
 	tcpSession := &TCPSession{
 		conn:    conn,
-		chWrite: make(chan *packet.SendMessage, wQueLen),
+		chWrite: make(chan *packet2.SendMessage, wQueLen),
 		breader: bufio.NewReader(conn),
 		state:   TCP_AVAI,
 		sid:     atomic.AddUint32(&sessionId, 1),
@@ -157,7 +157,7 @@ func (session *TCPSession) read(heartbeat time.Duration) {
 			return
 		}
 
-		if pack == packet.EmptyRecvPack {
+		if pack == packet2.EmptyRecvPack {
 			continue
 		}
 
@@ -186,7 +186,7 @@ func (session *TCPSession) read(heartbeat time.Duration) {
 	session.Close()
 }
 
-func (session *TCPSession) send(msg *packet.SendMessage) error {
+func (session *TCPSession) send(msg *packet2.SendMessage) error {
 	if !session.isConnected() {
 		return fmt.Errorf("session is closed:%s", session.RemoteAddr().String())
 	}
@@ -244,11 +244,11 @@ func (session *TCPSession) Close() error {
 }
 
 func (session *TCPSession) Send(msgid int32, pbmsg proto.Message) error {
-	return session.send(&packet.SendMessage{MsgId: msgid, Payload: pbmsg})
+	return session.send(&packet2.SendMessage{MsgId: msgid, Payload: pbmsg})
 }
 
 func (session *TCPSession) SendData(msgid message.MSGID, data []byte) error {
-	return session.send(&packet.SendMessage{MsgId: int32(msgid), Payload: data})
+	return session.send(&packet2.SendMessage{MsgId: int32(msgid), Payload: data})
 }
 
 func (session *TCPSession) SendDataNotEncode(msgid message.MSGID, data []byte) error {

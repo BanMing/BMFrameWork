@@ -5,11 +5,11 @@
 package coroutine
 
 import (
+	packet2 "bmserver/core/packet"
 	"bmserver/core/scheduler"
 	"errors"
 	"sync/atomic"
 
-	"bmserver/core/network/packet"
 	"bmserver/core/routine"
 
 	"github.com/sirupsen/logrus"
@@ -19,15 +19,15 @@ const RoutineQueLen = 64 // 队列长度
 var logger = logrus.WithField("component", "net")
 
 type Coroutine struct {
-	chRead chan *packet.RecvMessage // 读通道
-	chFunc chan func()              // 处理函数channel
-	close  int32                    // 状态
-	userId int64                    // 用户Id
+	chRead chan *packet2.RecvMessage // 读通道
+	chFunc chan func()               // 处理函数channel
+	close  int32                     // 状态
+	userId int64                     // 用户Id
 }
 
 func NewCoroutine(queCap int, userId int64) *Coroutine {
 	c := &Coroutine{
-		chRead: make(chan *packet.RecvMessage, queCap),
+		chRead: make(chan *packet2.RecvMessage, queCap),
 		chFunc: make(chan func(), queCap),
 		close:  0,
 		userId: userId,
@@ -38,7 +38,7 @@ func NewCoroutine(queCap int, userId int64) *Coroutine {
 	return c
 }
 
-func TestCoroutine(chRead chan *packet.RecvMessage, chFunc chan func()) *Coroutine {
+func TestCoroutine(chRead chan *packet2.RecvMessage, chFunc chan func()) *Coroutine {
 	c := &Coroutine{
 		chRead: chRead,
 		chFunc: chFunc,
@@ -114,7 +114,7 @@ func (c *Coroutine) PushTask(fn func(), permitDefeat bool) error {
 	return nil
 }
 
-func (c *Coroutine) PushPacket(packet *packet.RecvMessage) error {
+func (c *Coroutine) PushPacket(packet *packet2.RecvMessage) error {
 	if c.isClose() {
 		return nil
 	}

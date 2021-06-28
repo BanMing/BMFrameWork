@@ -4,7 +4,9 @@
 
 package scheduler
 
-import "bmserver/core/network/packet"
+import (
+	packet2 "bmserver/core/packet"
+)
 
 var scheduler = NewScheduler()
 
@@ -20,6 +22,6 @@ func PushTask(fn func()) {
 	scheduler.PushTask(fn)
 }
 
-func PushPacket(pack *packet.RecvMessage) {
+func PushPacket(pack *packet2.RecvMessage) {
 	scheduler.PushPacket(pack)
 }
