@@ -7,14 +7,14 @@ package tcp
 import (
 	"bmserver/core/coroutine"
 	"bmserver/core/network/session"
-	packet2 "bmserver/core/packet"
+	"bmserver/core/packet"
+	"bmserver/core/parser"
 	"bmserver/core/routine"
 	"bmserver/core/scheduler"
 	"bmserver/message"
 	"bufio"
 	"encoding/binary"
 	"fmt"
-	"github.com/golang/protobuf/proto"
 	"io"
 	"net"
 	"sync"
@@ -37,13 +37,13 @@ func StopTcpSession() {
 }
 
 type TCPSession struct {
-	conn    net.Conn
-	chWrite chan *packet2.SendMessage // 写通道
-	breader *bufio.Reader             // 读缓冲
-	state   int32                     // 状态
-	sid     uint32                    // 唯一标识
-	coder   Codec                     // 消息编解码
-	client  *TCPClient                // 作为客户端连接时，使用
+	conn      net.Conn
+	chWrite   chan *packet.SendMessage // 写通道
+	breader   *bufio.Reader            // 读缓冲
+	state     int32                    // 状态
+	sid       uint32                   // 唯一标识
+	msgParser parser.BaseParser        // 消息编解码
+	client    *TCPClient               // 作为客户端连接时，使用
 
 	userSession *session.Session
 	handler     session.SessionHandler // 接收到一个消息包给上层处理
@@ -55,15 +55,15 @@ type TCPSession struct {
 	routine     *coroutine.Coroutine
 }
 
-func newTCPSession(conn net.Conn, coder Codec, handler session.SessionHandler, maxRecvSize uint32, maxRecvNum uint16, isProcess bool, wQueLen, rQueLen int) *TCPSession {
+func newTCPSession(conn net.Conn, msgParser parser.BaseParser, handler session.SessionHandler, maxRecvSize uint32, maxRecvNum uint16, isProcess bool, wQueLen, rQueLen int) *TCPSession {
 	tcpSession := &TCPSession{
-		conn:    conn,
-		chWrite: make(chan *packet2.SendMessage, wQueLen),
-		breader: bufio.NewReader(conn),
-		state:   TCP_AVAI,
-		sid:     atomic.AddUint32(&sessionId, 1),
-		coder:   coder,
-		handler: handler,
+		conn:      conn,
+		chWrite:   make(chan *packet.SendMessage, wQueLen),
+		breader:   bufio.NewReader(conn),
+		state:     TCP_AVAI,
+		sid:       atomic.AddUint32(&sessionId, 1),
+		msgParser: msgParser,
+		handler:   handler,
 
 		maxRecvSize: maxRecvSize,
 		maxRecvNum:  maxRecvNum,
@@ -97,11 +97,8 @@ loop:
 				logger.Debugf("session:%d write is closed", session.sid)
 				break loop
 			}
-			payload, err := msg.Serialize()
-			if err != nil {
-				logger.Errorf("session:%d serialize msg %d failed:%s", session.sid, msg.MsgId, err)
-			}
-			data := session.coder.Encode(msg.MsgId, payload)
+
+			data := session.msgParser.Encode(*msg)
 
 			_, errWrite := session.conn.Write(data)
 			if errWrite != nil {
@@ -151,13 +148,13 @@ func (session *TCPSession) read(heartbeat time.Duration) {
 			}
 			break
 		}
-		pack, err := session.coder.Decode(content[:size])
+		pack, err := session.msgParser.Decode(content[:size])
 		if err != nil {
 			logger.Warnf("session:%d decode data err:%s,addr=%s", session.sid, err, session.RemoteAddr())
 			return
 		}
 
-		if pack == packet2.EmptyRecvPack {
+		if pack == packet.EmptyRecvPack {
 			continue
 		}
 
@@ -167,13 +164,6 @@ func (session *TCPSession) read(heartbeat time.Duration) {
 		}
 		session.curRecvNum++
 		pack.Session = session.userSession
-
-		// 心跳直接回复
-		//if msg, ok := pack.Payload.(*message.ReqHeartbeat); ok {
-		//	response := &message.ResHeartbeat{Uid: msg.Uid, ServerUnixTime: time.Now().Unix() * 1000}
-		//	s.Send(message.MSGID_ResHeartbeatE, response)
-		//	continue
-		//}
 
 		if session.routine != nil {
 			// 自身逻辑线程处理
@@ -186,7 +176,7 @@ func (session *TCPSession) read(heartbeat time.Duration) {
 	session.Close()
 }
 
-func (session *TCPSession) send(msg *packet2.SendMessage) error {
+func (session *TCPSession) send(msg *packet.SendMessage) error {
 	if !session.isConnected() {
 		return fmt.Errorf("session is closed:%s", session.RemoteAddr().String())
 	}
@@ -243,12 +233,12 @@ func (session *TCPSession) Close() error {
 	return session.conn.Close()
 }
 
-func (session *TCPSession) Send(msgid int32, pbmsg proto.Message) error {
-	return session.send(&packet2.SendMessage{MsgId: msgid, Payload: pbmsg})
+func (session *TCPSession) Send(packet packet.SendMessage) error {
+	return session.send(&packet)
 }
 
-func (session *TCPSession) SendData(msgid message.MSGID, data []byte) error {
-	return session.send(&packet2.SendMessage{MsgId: int32(msgid), Payload: data})
+func (session *TCPSession) SendData(msgId int32, data []byte) error {
+	return session.send(&packet.SendMessage{MsgId: msgId, Payload: data})
 }
 
 func (session *TCPSession) SendDataNotEncode(msgid message.MSGID, data []byte) error {

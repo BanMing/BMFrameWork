@@ -2,22 +2,16 @@
 <project version="4">
   <component name="ChangeListManager">
     <list default="true" id="7fd73b32-cc60-45a7-b71d-ab2568188582" name="Default Changelist" comment="">
-      <change afterPath="$PROJECT_DIR$/core/packet/constant.go" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/core/packet/recv_message.go" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/core/packet/send_message.go" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/core/parser/proto_parser.go" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/cmd/test_server/main.go" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/core/coroutine/coroutine.go" beforeDir="false" afterPath="$PROJECT_DIR$/core/coroutine/coroutine.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/core/network/packet/base_packet.go" beforeDir="false" afterPath="$PROJECT_DIR$/core/packet/base_packet.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/core/network/packet/base_parser.go" beforeDir="false" afterPath="$PROJECT_DIR$/core/parser/base_parser.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/core/network/packet/packet.go" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/core/network/packet/proto/proto_msg_parser.go" beforeDir="false" afterPath="$PROJECT_DIR$/core/packet/proto/proto_msg_parser.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/core/network/packet/proto/proto_packet.go" beforeDir="false" afterPath="$PROJECT_DIR$/core/packet/proto/proto_packet.go" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/core/network/session/session.go" beforeDir="false" afterPath="$PROJECT_DIR$/core/network/session/session.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/core/network/tcp/codec.go" beforeDir="false" afterPath="$PROJECT_DIR$/core/network/tcp/codec.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/core/network/tcp/tcp_client.go" beforeDir="false" afterPath="$PROJECT_DIR$/core/network/tcp/tcp_client.go" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/core/network/tcp/tcp_session.go" beforeDir="false" afterPath="$PROJECT_DIR$/core/network/tcp/tcp_session.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/core/scheduler/api.go" beforeDir="false" afterPath="$PROJECT_DIR$/core/scheduler/api.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/core/scheduler/scheduler.go" beforeDir="false" afterPath="$PROJECT_DIR$/core/scheduler/scheduler.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/core/packet/proto/proto_msg_parser.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/core/packet/proto/proto_packet.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/core/parser/proto_parser.go" beforeDir="false" afterPath="$PROJECT_DIR$/core/parser/proto_parser.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/message/constant.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/message/proto_msg_map.go" beforeDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -58,7 +52,7 @@
   <component name="PropertiesComponent">
     <property name="ASKED_ADD_EXTERNAL_FILES" value="true" />
     <property name="ASKED_SHARE_PROJECT_CONFIGURATION_FILES" value="true" />
-    <property name="DefaultGoTemplateProperty" value="Go File" />
+    <property name="DefaultGoTemplateProperty" value="Go Application" />
     <property name="RunOnceActivity.OpenProjectViewOnStart" value="true" />
     <property name="RunOnceActivity.ShowReadmeOnStart" value="true" />
     <property name="SHARE_PROJECT_CONFIGURATION_FILES" value="true" />

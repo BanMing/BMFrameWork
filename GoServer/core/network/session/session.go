@@ -5,15 +5,15 @@
 package session
 
 import (
-	packet2 "bmserver/core/packet"
+	"bmserver/core/packet"
 	"net"
 )
 
 type (
-	sender interface {
+	ISender interface {
 		RemoteAddr() net.Addr
-		Send(packet packet2.SendMessage) error
-		SendData(data []byte) error
+		Send(packet packet.SendMessage) error
+		SendData(msgId int32, data []byte) error
 		Close() error
 	}
 
@@ -23,13 +23,13 @@ type (
 )
 
 type Session struct {
-	sender        // 底层网络抽象
-	entity Entity // 不同服务器，绑定不同的网络实体
+	ISender        // 底层网络抽象
+	entity  Entity // 不同服务器，绑定不同的网络实体
 }
 
-func NewSession(sender sender) *Session {
+func NewSession(sender ISender) *Session {
 	s := &Session{
-		sender: sender,
+		ISender: sender,
 	}
 	return s
 }
@@ -37,8 +37,8 @@ func NewSession(sender sender) *Session {
 func (s *Session) SetEntity(entity Entity) { s.entity = entity }
 func (s *Session) HasEntity() bool         { return s.entity != nil }
 func (s *Session) Entity() Entity          { return s.entity }
-func (s *Session) Sender() sender          { return s.sender }
+func (s *Session) Sender() ISender         { return s.ISender }
 func (s *Session) Close() error {
 	s.entity = nil
-	return s.sender.Close()
+	return s.ISender.Close()
 }

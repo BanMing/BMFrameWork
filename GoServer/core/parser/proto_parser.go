@@ -6,11 +6,10 @@ package parser
 
 import (
 	"bmserver/core/packet"
-	"bmserver/message"
+	"bmserver/core/route"
 	"encoding/binary"
 	"fmt"
 	"github.com/golang/protobuf/proto"
-	"reflect"
 )
 
 type ProtoParser struct {
@@ -44,17 +43,15 @@ func (p ProtoParser) Decode(data []byte) (packet.RecvMessage, error) {
 		msgId = int32(binary.BigEndian.Uint16(data))
 	}
 
-	if _, ok := message.ProtoMsgMap[msgId]; ok {
-		pbMsg := reflect.New(message.ProtoMsgMap[msgId]).Interface().(proto.Message)
-		pbbuf := proto.NewBuffer(data[MsgIdSize:])
-		if err := pbbuf.Unmarshal(pbMsg); err != nil {
-			return nil, fmt.Errorf("解码错误: MsgId=%d, Length=%v Error=%v", msgId, MsgIdSize, err)
-		}
-		packet := Packet{msgId: msgId, msg: pbMsg}
-		copy(packet.data, data[MsgIdSize:])
-		return &packet, nil
-	} else {
-		return nil, fmt.Errorf("msg id : %d  is no rigister in message map!", msgId)
+	handler, err := route.FindHandler(msgId)
+	if err != nil {
+		return packet.EmptyRecvPack, err
 	}
 
+	pbMsg := handler.Instance()
+	if err1 := proto.Unmarshal(data[packet.MsgIdSize:], pbMsg); err1 != nil {
+		return packet.EmptyRecvPack, fmt.Errorf("解码错误: MsgId=%d, Length=%v Error=%v", msgId, len(data[packet.MsgIdSize:]), err1)
+	}
+
+	return packet.RecvMessage{Handler: handler, Payload: pbMsg}, nil
 }

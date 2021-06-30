@@ -6,9 +6,10 @@ package tcp
 
 import (
 	"bmserver/core/network/session"
+	"bmserver/core/packet"
+	"bmserver/core/parser"
 	"bmserver/core/routine"
 	"bmserver/core/scheduler"
-	"bmserver/message"
 	"fmt"
 	"github.com/golang/protobuf/proto"
 	"net"
@@ -17,13 +18,13 @@ import (
 )
 
 type TCPClient struct {
-	session      *TCPSession
-	state        int32                  // 状态
-	addr         string                 // 对端地址
-	handler      session.SessionHandler // 消息处理器
-	cid          uint32                 // 唯一标识
-	codecFactory func() Codec           // 消息编解码
-	heartClose   chan struct{}          // 心跳退出信号
+	session    *TCPSession
+	state      int32                    // 状态
+	addr       string                   // 对端地址
+	handler    session.SessionHandler   // 消息处理器
+	cid        uint32                   // 唯一标识
+	msgParser  func() parser.BaseParser // 消息编解码
+	heartClose chan struct{}            // 心跳退出信号
 }
 
 func (client *TCPClient) Close() error {
@@ -43,18 +44,18 @@ func (client *TCPClient) isRunning() bool {
 	return atomic.LoadInt32(&client.state) == TCP_AVAI
 }
 
-func StartTcpClient(addr string, handler session.SessionHandler, codecFactory func() Codec) (*TCPClient, error) {
+func StartTcpClient(addr string, handler session.SessionHandler, parser func() parser.BaseParser) (*TCPClient, error) {
 	if handler == nil {
 		return nil, fmt.Errorf("session handler can not be nil")
 	}
 
 	client := &TCPClient{
-		state:        TCP_AVAI,
-		addr:         addr,
-		handler:      handler,
-		cid:          atomic.AddUint32(&clientId, 1),
-		codecFactory: codecFactory,
-		heartClose:   make(chan struct{}),
+		state:      TCP_AVAI,
+		addr:       addr,
+		handler:    handler,
+		cid:        atomic.AddUint32(&clientId, 1),
+		msgParser:  parser,
+		heartClose: make(chan struct{}),
 	}
 
 	clients.Store(client.cid, client)
@@ -84,7 +85,7 @@ func (client *TCPClient) dial() (conn net.Conn, err error) {
 		return
 	}
 
-	tcpSession := newTCPSession(conn, client.codecFactory(), client.handler, 0, 0, false, WriteCap, ReadCap)
+	tcpSession := newTCPSession(conn, client.msgParser(), client.handler, 0, 0, false, WriteCap, ReadCap)
 	client.session = tcpSession
 	tcpSession.client = client
 	scheduler.PushTask(func() { client.handler.OnSessionCreate(tcpSession.userSession) })
@@ -94,23 +95,23 @@ func (client *TCPClient) dial() (conn net.Conn, err error) {
 }
 
 func (client *TCPClient) heartbeat() {
-	t := time.NewTicker(1 * time.Second)
-	p := &message.ReqHeartbeat{}
-	defer t.Stop()
-loop:
-	for
-	{
-		select {
-		case <-client.heartClose:
-			break loop
-		case <-t.C:
-			if !client.isRunning() {
-				break loop
-			}
-			client.Send(message.MSGID_MAX_COUNT, p)
-		}
-	}
-	logger.Infof("远程服务器心跳线程退出，Add=%s", client.addr)
+//	t := time.NewTicker(1 * time.Second)
+//	p := &message.ReqHeartbeat{}
+//	defer t.Stop()
+//loop:
+//	for
+//	{
+//		select {
+//		case <-client.heartClose:
+//			break loop
+//		case <-t.C:
+//			if !client.isRunning() {
+//				break loop
+//			}
+//			client.Send(message.MSGID_MAX_COUNT, p)
+//		}
+//	}
+//	logger.Infof("远程服务器心跳线程退出，Add=%s", client.addr)
 }
 
 func (client *TCPClient) Reconnect() {
@@ -127,7 +128,7 @@ func (client *TCPClient) Send(msgId int32, pbmsg proto.Message) error {
 	}
 	sess := client.session
 	if sess != nil {
-		return sess.Send(msgId, pbmsg)
+		return sess.Send(packet.SendMessage{MsgId: msgId, Payload: pbmsg})
 	}
 	return fmt.Errorf("client:%d session is nil", client.cid)
 }
