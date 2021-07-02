@@ -1,38 +1,38 @@
 // Package scheduler
-// @Author:BanMing 
+// @Author:BanMing
 // @Date  :6/7/2021 11:25 PM
 
 package scheduler
 
 import (
-	packet2 "bmserver/core/packet"
+	packet "bmserver/core/packet"
 	"bmserver/core/routine"
 	"bmserver/core/timer"
-	log "github.com/sirupsen/logrus"
 	"sync/atomic"
 	"time"
+
+	log "github.com/sirupsen/logrus"
 )
 
 // 1个8核服务器，开4台战斗服
 const queueBackLog = 4096
 
-
 type Scheduler struct {
 	started, stoped int32
 	chDead          chan struct{}
 	chFunc          chan func()
-	chPackets       chan *packet2.RecvMessage
+	chPackets       chan *packet.RecvPacket
 }
 
 func NewScheduler() *Scheduler {
 	return &Scheduler{
 		chDead:    make(chan struct{}),
 		chFunc:    make(chan func(), queueBackLog),
-		chPackets: make(chan *packet2.RecvMessage, queueBackLog),
+		chPackets: make(chan *packet.RecvPacket, queueBackLog),
 	}
 }
 
-func Process(pack *packet2.RecvMessage) {
+func Process(pack *packet.RecvPacket) {
 	var (
 		session = pack.Session
 		handler = pack.Handler
@@ -116,10 +116,9 @@ func (sched *Scheduler) PushTask(fn func()) {
 
 }
 
-func (sched *Scheduler) PushPacket(pack *packet2.RecvMessage) {
+func (sched *Scheduler) PushPacket(pack *packet.RecvPacket) {
 	if atomic.LoadInt32(&sched.stoped) != 0 {
 		return
 	}
 	routine.Try(func() { sched.chPackets <- pack }, nil)
 }
-

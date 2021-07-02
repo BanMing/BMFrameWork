@@ -1,5 +1,5 @@
 // Package parser
-// @Author:BanMing 
+// @Author:BanMing
 // @Date  :6/27/2021 7:44 PM
 
 package parser
@@ -9,6 +9,7 @@ import (
 	"bmserver/core/route"
 	"encoding/binary"
 	"fmt"
+
 	"github.com/golang/protobuf/proto"
 )
 
@@ -16,7 +17,7 @@ type ProtoParser struct {
 	littleEndian bool
 }
 
-func (p ProtoParser) Encode(sendMsg packet.SendMessage) []byte {
+func (p ProtoParser) Encode(sendMsg packet.SendPacket) []byte {
 
 	msgDatas, _ := proto.Marshal(sendMsg.Payload.(proto.Message))
 	dataLen := len(msgDatas)
@@ -35,7 +36,7 @@ func (p ProtoParser) Encode(sendMsg packet.SendMessage) []byte {
 	return msg
 }
 
-func (p ProtoParser) Decode(data []byte) (packet.RecvMessage, error) {
+func (p ProtoParser) Decode(data []byte) (packet.RecvPacket, error) {
 	msgId := int32(0)
 	if p.littleEndian {
 		msgId = int32(binary.LittleEndian.Uint16(data))
@@ -53,5 +54,5 @@ func (p ProtoParser) Decode(data []byte) (packet.RecvMessage, error) {
 		return packet.EmptyRecvPack, fmt.Errorf("解码错误: MsgId=%d, Length=%v Error=%v", msgId, len(data[packet.MsgIdSize:]), err1)
 	}
 
-	return packet.RecvMessage{Handler: handler, Payload: pbMsg}, nil
+	return packet.RecvPacket{Handler: handler, Payload: pbMsg}, nil
 }

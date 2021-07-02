@@ -5,14 +5,14 @@
 package session
 
 import (
-	"bmserver/core/packet"
+	"github.com/golang/protobuf/proto"
 	"net"
 )
 
 type (
 	ISender interface {
 		RemoteAddr() net.Addr
-		Send(packet packet.SendMessage) error
+		Send(msgId int32, msg proto.Message) error
 		SendData(msgId int32, data []byte) error
 		Close() error
 	}

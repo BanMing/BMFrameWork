@@ -1,17 +1,16 @@
 // Package tcp
-// @Author:BanMing 
+// @Author:BanMing
 // @Date  :6/5/2021 11:34 PM
 
 package tcp
 
 import (
 	"bmserver/core/coroutine"
-	"bmserver/core/network/session"
 	"bmserver/core/packet"
 	"bmserver/core/parser"
 	"bmserver/core/routine"
 	"bmserver/core/scheduler"
-	"bmserver/message"
+	"bmserver/core/session"
 	"bufio"
 	"encoding/binary"
 	"fmt"
@@ -20,6 +19,8 @@ import (
 	"sync"
 	"sync/atomic"
 	"time"
+
+	"github.com/golang/protobuf/proto"
 )
 
 var sessionId uint32
@@ -38,12 +39,12 @@ func StopTcpSession() {
 
 type TCPSession struct {
 	conn      net.Conn
-	chWrite   chan *packet.SendMessage // 写通道
-	breader   *bufio.Reader            // 读缓冲
-	state     int32                    // 状态
-	sid       uint32                   // 唯一标识
-	msgParser parser.BaseParser        // 消息编解码
-	client    *TCPClient               // 作为客户端连接时，使用
+	chWrite   chan *packet.SendPacket // 写通道
+	breader   *bufio.Reader           // 读缓冲
+	state     int32                   // 状态
+	sid       uint32                  // 唯一标识
+	msgParser parser.BaseParser       // 消息编解码
+	client    *TCPClient              // 作为客户端连接时，使用
 
 	userSession *session.Session
 	handler     session.SessionHandler // 接收到一个消息包给上层处理
@@ -58,7 +59,7 @@ type TCPSession struct {
 func newTCPSession(conn net.Conn, msgParser parser.BaseParser, handler session.SessionHandler, maxRecvSize uint32, maxRecvNum uint16, isProcess bool, wQueLen, rQueLen int) *TCPSession {
 	tcpSession := &TCPSession{
 		conn:      conn,
-		chWrite:   make(chan *packet.SendMessage, wQueLen),
+		chWrite:   make(chan *packet.SendPacket, wQueLen),
 		breader:   bufio.NewReader(conn),
 		state:     TCP_AVAI,
 		sid:       atomic.AddUint32(&sessionId, 1),
@@ -176,7 +177,7 @@ func (session *TCPSession) read(heartbeat time.Duration) {
 	session.Close()
 }
 
-func (session *TCPSession) send(msg *packet.SendMessage) error {
+func (session *TCPSession) send(msg *packet.SendPacket) error {
 	if !session.isConnected() {
 		return fmt.Errorf("session is closed:%s", session.RemoteAddr().String())
 	}
@@ -233,15 +234,15 @@ func (session *TCPSession) Close() error {
 	return session.conn.Close()
 }
 
-func (session *TCPSession) Send(packet packet.SendMessage) error {
-	return session.send(&packet)
+func (session *TCPSession) Send(msgId int32, msg proto.Message) error {
+	return session.send(&packet.SendPacket{MsgId: msgId, Payload: msg})
 }
 
 func (session *TCPSession) SendData(msgId int32, data []byte) error {
-	return session.send(&packet.SendMessage{MsgId: msgId, Payload: data})
+	return session.send(&packet.SendPacket{MsgId: msgId, Payload: data})
 }
 
-func (session *TCPSession) SendDataNotEncode(msgid message.MSGID, data []byte) error {
+func (session *TCPSession) SendDataNotEncode(msgid int32, data []byte) error {
 	// 暂时未实现
 	return nil
 }

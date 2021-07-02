@@ -1,20 +1,20 @@
 // Package tcp
-// @Author:BanMing 
+// @Author:BanMing
 // @Date  :5/31/2021 9:41 PM
 
 package tcp
 
 import (
-	"bmserver/core/network/session"
-	"bmserver/core/packet"
 	"bmserver/core/parser"
 	"bmserver/core/routine"
 	"bmserver/core/scheduler"
+	session "bmserver/core/session"
 	"fmt"
-	"github.com/golang/protobuf/proto"
 	"net"
 	"sync/atomic"
 	"time"
+
+	"github.com/golang/protobuf/proto"
 )
 
 type TCPClient struct {
@@ -95,23 +95,23 @@ func (client *TCPClient) dial() (conn net.Conn, err error) {
 }
 
 func (client *TCPClient) heartbeat() {
-//	t := time.NewTicker(1 * time.Second)
-//	p := &message.ReqHeartbeat{}
-//	defer t.Stop()
-//loop:
-//	for
-//	{
-//		select {
-//		case <-client.heartClose:
-//			break loop
-//		case <-t.C:
-//			if !client.isRunning() {
-//				break loop
-//			}
-//			client.Send(message.MSGID_MAX_COUNT, p)
-//		}
-//	}
-//	logger.Infof("远程服务器心跳线程退出，Add=%s", client.addr)
+	//	t := time.NewTicker(1 * time.Second)
+	//	p := &message.ReqHeartbeat{}
+	//	defer t.Stop()
+	//loop:
+	//	for
+	//	{
+	//		select {
+	//		case <-client.heartClose:
+	//			break loop
+	//		case <-t.C:
+	//			if !client.isRunning() {
+	//				break loop
+	//			}
+	//			client.Send(message.MSGID_MAX_COUNT, p)
+	//		}
+	//	}
+	//	logger.Infof("远程服务器心跳线程退出，Add=%s", client.addr)
 }
 
 func (client *TCPClient) Reconnect() {
@@ -128,7 +128,7 @@ func (client *TCPClient) Send(msgId int32, pbmsg proto.Message) error {
 	}
 	sess := client.session
 	if sess != nil {
-		return sess.Send(packet.SendMessage{MsgId: msgId, Payload: pbmsg})
+		return sess.Send(msgId, pbmsg)
 	}
 	return fmt.Errorf("client:%d session is nil", client.cid)
 }

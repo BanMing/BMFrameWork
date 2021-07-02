@@ -5,8 +5,9 @@
 package tcp
 
 import (
-	"bmserver/core/network/session"
+	"bmserver/core/parser"
 	"bmserver/core/routine"
+	"bmserver/core/session"
 	"context"
 	"fmt"
 	"net"
@@ -15,12 +16,12 @@ import (
 )
 
 type TCPServer struct {
-	sid       uint32       // 唯一标识userSession
-	listener  net.Listener // 监听器
-	state     int32        // 状态
-	addr      string       // 监听地址
-	heartbeat int64        // 心跳超时时间
-	codecFactory func() Codec
+	sid          uint32       // 唯一标识userSession
+	listener     net.Listener // 监听器
+	state        int32        // 状态
+	addr         string       // 监听地址
+	heartbeat    int64        // 心跳超时时间
+	codecFactory func() parser.ProtoParser
 }
 
 func (server *TCPServer) Close() error {
@@ -66,6 +67,8 @@ func StartTcpProcessServer(addr string, handler session.SessionHandler, heartbea
 	routine.Go(func() {
 		tcpServer.start(handler, maxRecvSize, maxRecvNum, isProcess, wQueLen, rQueLen)
 	})
+
+	fmt.Println("Start Tcp Server...")
 	return nil
 }
 
