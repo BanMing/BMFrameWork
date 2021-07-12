@@ -2,25 +2,7 @@
 <project version="4">
   <component name="ChangeListManager">
     <list default="true" id="7fd73b32-cc60-45a7-b71d-ab2568188582" name="Default Changelist" comment="">
-      <change afterPath="$PROJECT_DIR$/cmd/cli_app_test/main.go" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/cmd/test_server/test_session_handler.go" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/cmd/test_server/main.go" beforeDir="false" afterPath="$PROJECT_DIR$/cmd/test_server/main.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/core/coroutine/coroutine.go" beforeDir="false" afterPath="$PROJECT_DIR$/core/coroutine/coroutine.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/core/network/session/session.go" beforeDir="false" afterPath="$PROJECT_DIR$/core/session/session.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/core/network/session/session_handler.go" beforeDir="false" afterPath="$PROJECT_DIR$/core/session/session_handler.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/core/network/tcp/codec.go" beforeDir="false" afterPath="$PROJECT_DIR$/core/network/tcp/codec.txt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/core/network/tcp/tcp_client.go" beforeDir="false" afterPath="$PROJECT_DIR$/core/network/tcp/tcp_client.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/core/network/tcp/tcp_server.go" beforeDir="false" afterPath="$PROJECT_DIR$/core/network/tcp/tcp_server.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/core/network/tcp/tcp_session.go" beforeDir="false" afterPath="$PROJECT_DIR$/core/network/tcp/tcp_session.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/core/packet/recv_message.go" beforeDir="false" afterPath="$PROJECT_DIR$/core/packet/recv_packet.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/core/packet/send_message.go" beforeDir="false" afterPath="$PROJECT_DIR$/core/packet/send_packet.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/core/parser/base_parser.go" beforeDir="false" afterPath="$PROJECT_DIR$/core/parser/base_parser.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/core/parser/proto_parser.go" beforeDir="false" afterPath="$PROJECT_DIR$/core/parser/proto_parser.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/core/route/handler.go" beforeDir="false" afterPath="$PROJECT_DIR$/core/route/handler.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/core/route/route.go" beforeDir="false" afterPath="$PROJECT_DIR$/core/route/route.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/core/scheduler/api.go" beforeDir="false" afterPath="$PROJECT_DIR$/core/scheduler/api.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/core/scheduler/scheduler.go" beforeDir="false" afterPath="$PROJECT_DIR$/core/scheduler/scheduler.go" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/go.mod" beforeDir="false" afterPath="$PROJECT_DIR$/go.mod" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/go.sum" beforeDir="false" afterPath="$PROJECT_DIR$/go.sum" afterDir="false" />
     </list>
