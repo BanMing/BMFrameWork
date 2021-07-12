@@ -1,11 +1,11 @@
 // Package scheduler
-// @Author:BanMing 
+// @Author:BanMing
 // @Date  :6/7/2021 11:25 PM
 
 package scheduler
 
 import (
-	packet2 "bmserver/core/packet"
+	packet "bmserver/core/packet"
 )
 
 var scheduler = NewScheduler()
@@ -22,6 +22,6 @@ func PushTask(fn func()) {
 	scheduler.PushTask(fn)
 }
 
-func PushPacket(pack *packet2.RecvMessage) {
+func PushPacket(pack *packet.RecvPacket) {
 	scheduler.PushPacket(pack)
 }

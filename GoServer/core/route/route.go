@@ -5,7 +5,6 @@
 package route
 
 import (
-	"bmserver/message"
 
 	"reflect"
 
@@ -15,7 +14,7 @@ import (
 )
 
 // 消息ID对应的回调处理函数
-var handlers = [message.MSGID_MAX_COUNT]LogicHandler{}
+var handlers = [5000]LogicHandler{}
 
 // 注册消息回调函数
 func register(msgid int32, handler HandlerFunc, payload proto.Message, isRaw ...bool) {

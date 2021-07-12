@@ -1,16 +1,17 @@
 // Package route
-// @Author:BanMing 
+// @Author:BanMing
 // @Date  :6/6/2021 12:00 AM
 
 package route
 
 import (
-	"bmserver/core/network/session"
+	"bmserver/core/session"
 	"fmt"
-	"github.com/golang/protobuf/proto"
-	"github.com/sirupsen/logrus"
 	"reflect"
 	"runtime/debug"
+
+	"github.com/golang/protobuf/proto"
+	"github.com/sirupsen/logrus"
 )
 
 type (

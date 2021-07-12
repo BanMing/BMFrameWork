@@ -2,16 +2,27 @@
 <project version="4">
   <component name="ChangeListManager">
     <list default="true" id="7fd73b32-cc60-45a7-b71d-ab2568188582" name="Default Changelist" comment="">
-      <change afterPath="$PROJECT_DIR$/cmd/test_server/main.go" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/cmd/cli_app_test/main.go" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/cmd/test_server/test_session_handler.go" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/core/network/session/session.go" beforeDir="false" afterPath="$PROJECT_DIR$/core/network/session/session.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/cmd/test_server/main.go" beforeDir="false" afterPath="$PROJECT_DIR$/cmd/test_server/main.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/core/coroutine/coroutine.go" beforeDir="false" afterPath="$PROJECT_DIR$/core/coroutine/coroutine.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/core/network/session/session.go" beforeDir="false" afterPath="$PROJECT_DIR$/core/session/session.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/core/network/session/session_handler.go" beforeDir="false" afterPath="$PROJECT_DIR$/core/session/session_handler.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/core/network/tcp/codec.go" beforeDir="false" afterPath="$PROJECT_DIR$/core/network/tcp/codec.txt" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/core/network/tcp/tcp_client.go" beforeDir="false" afterPath="$PROJECT_DIR$/core/network/tcp/tcp_client.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/core/network/tcp/tcp_server.go" beforeDir="false" afterPath="$PROJECT_DIR$/core/network/tcp/tcp_server.go" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/core/network/tcp/tcp_session.go" beforeDir="false" afterPath="$PROJECT_DIR$/core/network/tcp/tcp_session.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/core/packet/proto/proto_msg_parser.go" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/core/packet/proto/proto_packet.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/core/packet/recv_message.go" beforeDir="false" afterPath="$PROJECT_DIR$/core/packet/recv_packet.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/core/packet/send_message.go" beforeDir="false" afterPath="$PROJECT_DIR$/core/packet/send_packet.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/core/parser/base_parser.go" beforeDir="false" afterPath="$PROJECT_DIR$/core/parser/base_parser.go" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/core/parser/proto_parser.go" beforeDir="false" afterPath="$PROJECT_DIR$/core/parser/proto_parser.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/message/constant.go" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/message/proto_msg_map.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/core/route/handler.go" beforeDir="false" afterPath="$PROJECT_DIR$/core/route/handler.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/core/route/route.go" beforeDir="false" afterPath="$PROJECT_DIR$/core/route/route.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/core/scheduler/api.go" beforeDir="false" afterPath="$PROJECT_DIR$/core/scheduler/api.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/core/scheduler/scheduler.go" beforeDir="false" afterPath="$PROJECT_DIR$/core/scheduler/scheduler.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/go.mod" beforeDir="false" afterPath="$PROJECT_DIR$/go.mod" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/go.sum" beforeDir="false" afterPath="$PROJECT_DIR$/go.sum" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -25,7 +36,7 @@
       </list>
     </option>
   </component>
-  <component name="GOROOT" url="file://$PROJECT_DIR$/../../Go/SDK/go1.16.4" />
+  <component name="GOROOT" url="file://$PROJECT_DIR$/../../../../Go/go1.16.2" />
   <component name="Git.Settings">
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$/.." />
   </component>
@@ -52,7 +63,7 @@
   <component name="PropertiesComponent">
     <property name="ASKED_ADD_EXTERNAL_FILES" value="true" />
     <property name="ASKED_SHARE_PROJECT_CONFIGURATION_FILES" value="true" />
-    <property name="DefaultGoTemplateProperty" value="Go Application" />
+    <property name="DefaultGoTemplateProperty" value="Go File" />
     <property name="RunOnceActivity.OpenProjectViewOnStart" value="true" />
     <property name="RunOnceActivity.ShowReadmeOnStart" value="true" />
     <property name="SHARE_PROJECT_CONFIGURATION_FILES" value="true" />
@@ -63,18 +74,18 @@
     <property name="go.sdk.automatically.set" value="true" />
     <property name="go.tried.to.enable.integration.vgo.integrator" value="true" />
     <property name="last_opened_file_path" value="$USER_HOME$" />
-    <property name="settings.editor.selected.configurable" value="go" />
+    <property name="settings.editor.selected.configurable" value="preferences.keymap" />
   </component>
   <component name="RecentsManager">
     <key name="MoveFile.RECENT_KEYS">
+      <recent name="C:\Learn\BanMing\BMFrameWork\GoServer\core" />
+      <recent name="C:\Learn\BanMing\BMFrameWork\GoServer\core\network" />
       <recent name="D:\Code\BMFrameWork\GoServer\core\parser" />
       <recent name="D:\Code\BMFrameWork\GoServer\core" />
       <recent name="D:\Code\BMFrameWork\GoServer\core\network\packet" />
-      <recent name="D:\Code\BMFrameWork\GoServer\core\network\packet\proto" />
-      <recent name="D:\Code\BMFrameWork\GoServer\core\network\session" />
     </key>
   </component>
-  <component name="RunManager" selected="Go Build.go build bmserver/cmd/test_code">
+  <component name="RunManager" selected="Go Build.go build bmserver/cmd/test_server">
     <configuration name="go build GoNet/samplenet/tcp" type="GoApplicationRunConfiguration" factoryName="Go Application" temporary="true" nameIsGenerated="true">
       <module name="GoServer" />
       <working_directory value="$PROJECT_DIR$" />
@@ -102,8 +113,18 @@
       <filePath value="$PROJECT_DIR$/cmd/test_code/main.go" />
       <method v="2" />
     </configuration>
+    <configuration name="go build bmserver/cmd/test_server" type="GoApplicationRunConfiguration" factoryName="Go Application" temporary="true" nameIsGenerated="true">
+      <module name="GoServer" />
+      <working_directory value="$PROJECT_DIR$" />
+      <kind value="PACKAGE" />
+      <package value="bmserver/cmd/test_server" />
+      <directory value="$PROJECT_DIR$" />
+      <filePath value="$PROJECT_DIR$/cmd/test_server/main.go" />
+      <method v="2" />
+    </configuration>
     <recent_temporary>
       <list>
+        <item itemvalue="Go Build.go build bmserver/cmd/test_server" />
         <item itemvalue="Go Build.go build bmserver/cmd/test_code" />
         <item itemvalue="Go Build.go build bmserver/cmd/samplenet" />
         <item itemvalue="Go Build.go build GoNet/samplenet/tcp" />

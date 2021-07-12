@@ -1,19 +1,21 @@
 // Package network
-// @Author:BanMing 
+// @Author:BanMing
 // @Date  :6/27/2021 7:36 PM
 
 package packet
 
 import (
-	"bmserver/core/network/session"
 	"bmserver/core/route"
+	"bmserver/core/session"
+
+	"github.com/golang/protobuf/proto"
 )
 
-type RecvMessage struct {
+type RecvPacket struct {
 	Session *session.Session
 	Handler *route.LogicHandler
 	// bytes [] or proto.message
-	Payload interface{}
+	Payload proto.Message
 }
 
-var EmptyRecvPack = RecvMessage{}
+var EmptyRecvPack = RecvPacket{}
